@@ -29,4 +29,4 @@ Vite + React + TypeScript로 만들었고, `main` 브랜치에 푸시하면 GitH
 
 코드는 MIT입니다.
 
-획순 데이터(`src/data/strokes.ts`)는 [KanjiVG](https://kanjivg.tagaini.net)(Copyright Ulrich Apel)에서 생성했으며, 원 저작물과 같은 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 라이선스를 따릅니다.
+획순 데이터(`src/data/strokes.ts`)는 [KanjiVG](https://kanjivg.tagaini.net)(Copyright Ulrich Apel)에서 생성했습니다. 글자별 SVG에서 획 경로와 획 번호 위치만 뽑아 TypeScript 데이터로 옮겼으며, 원 저작물과 같은 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 라이선스를 따릅니다.

@@ -2,6 +2,7 @@
  * 히라가나 획순 데이터. scripts/fetch-strokes.ts가 생성한 파일이므로 직접 고치지 않는다.
  *
  * 출처: KanjiVG r20260714 (https://kanjivg.tagaini.net), Copyright (C) Ulrich Apel.
+ * 변경 사항: 글자별 SVG에서 획 path와 획 번호 위치만 뽑아 TypeScript 데이터로 옮겼다.
  * 원 저작물은 Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0) 라이선스이며,
  * 이 파일의 획순 데이터도 같은 라이선스를 따른다. https://creativecommons.org/licenses/by-sa/3.0/
  */

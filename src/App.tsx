@@ -22,11 +22,15 @@ export default function App() {
         {route === 'quiz' && <QuizPage stats={stats} onStatsChange={setStats} />}
       </main>
       <footer className="app-footer">
-        획순 도안은{' '}
+        획순 도안은 Ulrich Apel의{' '}
         <a href="https://kanjivg.tagaini.net" target="_blank" rel="noreferrer">
           KanjiVG
+        </a>{' '}
+        데이터를 변환해 만들었으며{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
+          CC BY-SA 3.0
         </a>
-        의 데이터를 바탕으로 합니다. CC BY-SA 3.0
+        을 따릅니다.
       </footer>
     </>
   )
