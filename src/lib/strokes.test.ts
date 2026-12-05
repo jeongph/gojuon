@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { STROKES } from '../data/strokes'
-import { STROKE_TIMING, strokeEndpoints, strokeGlyphs, strokeTimeline } from './strokes'
+import { STROKE_TIMING, strokeEndpoints, strokeGlyphs, strokeTimeline, travelLines } from './strokes'
 
 describe('strokeGlyphs', () => {
   it('요음은 큰 글자와 작은 글자로 나눠 순서대로 돌려준다', () => {
@@ -53,5 +53,20 @@ describe('strokeEndpoints', () => {
         }
       }
     }
+  })
+})
+
+describe('travelLines', () => {
+  it('한 글자 안에서 획 끝점과 다음 획 시작점을 잇는다', () => {
+    const a = STROKES['あ']
+    const lines = travelLines(a)
+    expect(lines).toHaveLength(2)
+    expect(lines[0].from).toEqual(strokeEndpoints(a.strokes[0]).end)
+    expect(lines[0].to).toEqual(strokeEndpoints(a.strokes[1]).start)
+    expect(travelLines(STROKES['つ'])).toEqual([])
+  })
+
+  it('점선이 다 나타난 뒤에 다음 획을 시작한다', () => {
+    expect(STROKE_TIMING.gapMs).toBeGreaterThanOrEqual(STROKE_TIMING.travelMs + 200)
   })
 })
