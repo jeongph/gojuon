@@ -31,4 +31,4 @@ Vite + React + TypeScript로 만들었고, `main` 브랜치에 푸시하면 GitH
 
 획순 데이터(`src/data/strokes.ts`)는 [KanjiVG](https://kanjivg.tagaini.net)(Copyright Ulrich Apel)에서 생성했습니다. 글자별 SVG에서 획 경로와 획 번호 위치만 뽑아 TypeScript 데이터로 옮겼으며, 원 저작물과 같은 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 라이선스를 따릅니다.
 
-링크 미리보기 이미지(`public/og-image.png`)와 그 원본(`scripts/og-image.html`)에 그린 あ 획도 같은 KanjiVG 데이터를 썼으므로 같은 CC BY-SA 3.0 라이선스를 따릅니다.
+링크 미리보기 이미지(`public/og-image.png`)와 그 원본(`scripts/og-image.html`)은 같은 KanjiVG 데이터로 あ의 획과 획 번호를 그렸습니다. 그래서 두 파일은 전체가 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 라이선스를 따릅니다.
