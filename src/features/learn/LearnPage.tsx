@@ -9,6 +9,8 @@ import { StrokeOrder, StrokePlayButton } from '../../components/StrokeOrder'
 import type { Kana, Script } from '../../data/types'
 import { hrefFor } from '../../hooks/useHashRoute'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
+import { FontOption } from '../../components/FontOption'
+import { type FontChoice, type KanaFont, assignFonts, fontClass } from '../../lib/fonts'
 import { shuffle } from '../../lib/quiz'
 import { selectedKana } from '../../lib/range'
 import { strokeGlyphs } from '../../lib/strokes'
@@ -23,6 +25,8 @@ type StudyState = {
   known: Kana[]
   again: Kana[]
   flipped: boolean
+  /** 카드 id별 앞면 글꼴. 시작할 때 정해서 '다시 볼게요'로 뒤로 간 카드도 같은 글꼴로 나온다. */
+  fonts: Record<string, KanaFont>
 }
 
 export function LearnPage({ script }: { script: Script }) {
@@ -30,6 +34,7 @@ export function LearnPage({ script }: { script: Script }) {
   const [selection, setSelection] = useRangeSelection(script)
   const [front, setFront] = useState<Front>('kana')
   const [order, setOrder] = useState<Order>('chart')
+  const [font, setFont] = useState<FontChoice>('hand')
   const [study, setStudy] = useState<StudyState | null>(null)
 
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
@@ -42,10 +47,12 @@ export function LearnPage({ script }: { script: Script }) {
   const begin = useCallback(
     (cards: Kana[]) => {
       const queue = order === 'shuffle' ? shuffle(cards) : cards.slice()
-      setStudy({ queue, total: queue.length, known: [], again: [], flipped: false })
+      const assigned = assignFonts(queue.length, font)
+      const fonts = Object.fromEntries(queue.map((k, i) => [k.id, assigned[i]]))
+      setStudy({ queue, total: queue.length, known: [], again: [], flipped: false, fonts })
       setPhase('study')
     },
-    [order],
+    [order, font],
   )
 
   const answer = useCallback((knew: boolean) => {
@@ -106,7 +113,7 @@ export function LearnPage({ script }: { script: Script }) {
         <Progress value={done} max={study.total} label="학습 진행" />
 
         <div className="card-stage">
-          <Flashcard key={current.id} kana={current} front={front} flipped={study.flipped} onFlip={() => setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))} />
+          <Flashcard key={current.id} kana={current} front={front} font={study.fonts[current.id] ?? 'hand'} flipped={study.flipped} onFlip={() => setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))} />
           <div className="learn__answers">
             <Button onClick={() => answer(false)}>
               다시 볼게요 <kbd>1</kbd>
@@ -205,6 +212,7 @@ export function LearnPage({ script }: { script: Script }) {
             ]}
           />
         </div>
+        <FontOption value={font} onChange={setFont} />
         <div className="setup__footer">
           <Button variant="primary" size="large" disabled={pool.length === 0} onClick={() => begin(pool)}>
             {pool.length}장으로 시작
@@ -216,13 +224,26 @@ export function LearnPage({ script }: { script: Script }) {
   )
 }
 
-function Flashcard({ kana, front, flipped, onFlip }: { kana: Kana; front: Front; flipped: boolean; onFlip: () => void }) {
+function Flashcard({
+  kana,
+  front,
+  font,
+  flipped,
+  onFlip,
+}: {
+  kana: Kana
+  front: Front
+  font: KanaFont
+  flipped: boolean
+  onFlip: () => void
+}) {
   const [strokeRun, setStrokeRun] = useState(0)
   const glyphCount = strokeGlyphs(kana.kana).length
 
+  // 글꼴은 앞면 가나에만 입힌다. 뒷면은 쓰는 순서를 보여 주는 손글씨 획순 도안이다.
   const kanaFace = (
     <>
-      <span className="card__glyph kana" lang="ja">
+      <span className={`card__glyph kana ${fontClass(font)}`} lang="ja">
         {kana.kana}
       </span>
       <span className="card__tap">눌러서 뒤집기</span>

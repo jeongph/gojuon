@@ -1,5 +1,6 @@
 import { areSimilar } from '../data/similar'
 import type { Kana } from '../data/types'
+import { type FontChoice, type KanaFont, assignFonts } from './fonts'
 
 export type QuizMode = 'kana-to-reading' | 'reading-to-kana' | 'typing'
 
@@ -8,6 +9,8 @@ export interface Question {
   answer: Kana
   /** 선택형에서만 채워진다. 입력형은 빈 배열. */
   choices: Kana[]
+  /** 문제 글자(소리 보고 고르기는 선택지 글자)를 보여 줄 글꼴. */
+  font: KanaFont
 }
 
 export interface BuildOptions {
@@ -16,6 +19,8 @@ export interface BuildOptions {
   rng?: () => number
   /** 오답 후보 풀. 없으면 출제 풀을 쓴다. '틀린 글자만 다시'는 처음 범위를 넘겨 선택지 수를 지킨다. */
   distractorPool?: readonly Kana[]
+  /** 기본값은 손글씨. */
+  font?: FontChoice
 }
 
 export const CHOICE_COUNT = 4
@@ -78,11 +83,14 @@ export function buildQuestions(pool: readonly Kana[], opts: BuildOptions): Quest
   const answers = shuffle(pool, rng).slice(0, count)
   const distractorPool = opts.distractorPool ?? pool
 
-  return answers.map((answer) => {
+  const questions = answers.map((answer) => {
     const choices =
       opts.mode === 'typing'
         ? []
         : shuffle([answer, ...pickDistractors(answer, distractorPool, CHOICE_COUNT - 1, rng)], rng)
     return { mode: opts.mode, answer, choices }
   })
+  // 글꼴은 선택지를 다 만든 뒤에 정한다. 그래야 같은 시드의 문제·선택지 순서가 글꼴 옵션과 상관없이 같다.
+  const fonts = assignFonts(questions.length, opts.font ?? 'hand', rng)
+  return questions.map((q, i) => ({ ...q, font: fonts[i] }))
 }
