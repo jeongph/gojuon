@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HIRAGANA, HIRAGANA_BASIC } from '../data/hiragana'
+import { SCRIPTS } from '../data/scripts'
 import { buildQuestions, createRng, pickDistractors } from './quiz'
 
 const basic = HIRAGANA_BASIC.flatMap((r) => r.kana)
@@ -68,5 +69,41 @@ describe('buildQuestions', () => {
   it('입력형 문제는 선택지가 없다', () => {
     const qs = buildQuestions(basic, { count: 3, mode: 'typing', rng: createRng(3) })
     for (const q of qs) expect(q.choices).toHaveLength(0)
+  })
+})
+
+describe('닮은 글자 오답', () => {
+  const K = SCRIPTS.katakana
+  const kfind = (c: string) => K.all.find((k) => k.kana === c)!
+
+  it('닮은 글자가 범위 안에 있으면 먼저 오답으로 쓴다', () => {
+    const kbasic = K.basic.flatMap((r) => r.kana)
+    for (let seed = 0; seed < 30; seed++) {
+      const d = pickDistractors(kfind('シ'), kbasic, 3, createRng(seed)).map((k) => k.kana)
+      expect(new Set(d)).toEqual(new Set(['ツ', 'ソ', 'ン']))
+      expect(pickDistractors(kfind('マ'), kbasic, 3, createRng(seed)).map((k) => k.kana)).toContain('ア')
+    }
+  })
+
+  it('범위 밖의 닮은 글자는 쓰지 않는다', () => {
+    const pool = K.basic.filter((r) => r.id === 'a' || r.id === 'sa').flatMap((r) => r.kana)
+    for (let seed = 0; seed < 30; seed++) {
+      const d = pickDistractors(kfind('シ'), pool, 3, createRng(seed)).map((k) => k.kana)
+      expect(d).toContain('ソ')
+      expect(d).not.toContain('ツ')
+      expect(d).not.toContain('ン')
+    }
+  })
+
+  it('틀린 글자 하나만 다시 풀어도 오답은 처음 범위에서 골라 선택지가 4개다', () => {
+    const kbasic = K.basic.flatMap((r) => r.kana)
+    const [q] = buildQuestions([kfind('シ')], {
+      count: 1,
+      mode: 'kana-to-reading',
+      rng: createRng(1),
+      distractorPool: kbasic,
+    })
+    expect(q.choices).toHaveLength(4)
+    expect(new Set(q.choices.map((k) => k.kana))).toEqual(new Set(['シ', 'ツ', 'ソ', 'ン']))
   })
 })

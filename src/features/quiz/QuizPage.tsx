@@ -22,6 +22,8 @@ type Run = {
   /** 현재 문제에 대한 답. null이면 아직 답하지 않음 */
   answered: { chosen: Kana | null; typed: string; correct: boolean } | null
   wrong: Kana[]
+  /** 처음 시작한 출제 범위. '틀린 글자만 다시'도 오답 선택지는 여기서 고른다. */
+  pool: Kana[]
   streak: number
   bestStreak: number
   startedAt: number
@@ -67,13 +69,14 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   }, [script])
 
   const start = useCallback(
-    (cards: Kana[], n: number) => {
-      const questions = buildQuestions(cards, { count: n, mode })
+    (cards: Kana[], n: number, distractorPool: Kana[] = cards) => {
+      const questions = buildQuestions(cards, { count: n, mode, distractorPool })
       setRun({
         questions,
         index: 0,
         answered: null,
         wrong: [],
+        pool: distractorPool,
         streak: 0,
         bestStreak: 0,
         startedAt: Date.now(),
@@ -235,7 +238,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
         )}
         <div className="btn-row">
           {run.wrong.length > 0 && (
-            <Button variant="primary" size="large" onClick={() => start(run.wrong, run.wrong.length)}>
+            <Button variant="primary" size="large" onClick={() => start(run.wrong, run.wrong.length, run.pool)}>
               틀린 글자만 다시
             </Button>
           )}

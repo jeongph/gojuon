@@ -1,3 +1,4 @@
+import { areSimilar } from '../data/similar'
 import type { Kana } from '../data/types'
 
 export type QuizMode = 'kana-to-reading' | 'reading-to-kana' | 'typing'
@@ -13,6 +14,8 @@ export interface BuildOptions {
   count: number
   mode: QuizMode
   rng?: () => number
+  /** 오답 후보 풀. 없으면 출제 풀을 쓴다. '틀린 글자만 다시'는 처음 범위를 넘겨 선택지 수를 지킨다. */
+  distractorPool?: readonly Kana[]
 }
 
 export const CHOICE_COUNT = 4
@@ -39,8 +42,10 @@ export function shuffle<T>(items: readonly T[], rng: () => number = Math.random)
 }
 
 /**
- * 오답 선택지를 고른다.
- * 같은 행 또는 같은 단의 글자를 먼저 쓰면 모양·소리가 비슷한 것끼리 섞여 변별 연습이 된다.
+ * 오답 선택지를 고른다. 후보 순서는 닮은 글자 → 같은 행·단 → 나머지이고, 각 무리 안에서는 섞는다.
+ * 닮은 글자(シ/ツ 등)를 먼저 넣으면 초심자가 헷갈리는 짝을 퀴즈에서 직접 가려내게 된다.
+ * 같은 행 또는 같은 단의 글자는 모양·소리가 비슷한 것끼리 섞여 변별 연습이 된다.
+ * 닮은 글자도 pool 안에서만 고른다(범위 밖 글자는 내지 않는다).
  * 로마자가 같은 글자(じ/ぢ, ず/づ)는 둘 다 정답이 되므로 제외한다.
  */
 export function pickDistractors(
@@ -51,11 +56,14 @@ export function pickDistractors(
 ): Kana[] {
   const usedRomaji = new Set([answer.romaji])
   const candidates = pool.filter((k) => k.id !== answer.id)
-  const related = shuffle(candidates.filter((k) => k.row === answer.row || k.col === answer.col), rng)
-  const others = shuffle(candidates.filter((k) => k.row !== answer.row && k.col !== answer.col), rng)
+  const isRelated = (k: Kana) => k.row === answer.row || k.col === answer.col
+  const similar = shuffle(candidates.filter((k) => areSimilar(answer, k)), rng)
+  const rest = candidates.filter((k) => !areSimilar(answer, k))
+  const related = shuffle(rest.filter(isRelated), rng)
+  const others = shuffle(rest.filter((k) => !isRelated(k)), rng)
 
   const picked: Kana[] = []
-  for (const k of [...related, ...others]) {
+  for (const k of [...similar, ...related, ...others]) {
     if (picked.length >= n) break
     if (usedRomaji.has(k.romaji)) continue
     usedRomaji.add(k.romaji)
@@ -68,12 +76,13 @@ export function buildQuestions(pool: readonly Kana[], opts: BuildOptions): Quest
   const rng = opts.rng ?? Math.random
   const count = Math.min(opts.count, pool.length)
   const answers = shuffle(pool, rng).slice(0, count)
+  const distractorPool = opts.distractorPool ?? pool
 
   return answers.map((answer) => {
     const choices =
       opts.mode === 'typing'
         ? []
-        : shuffle([answer, ...pickDistractors(answer, pool, CHOICE_COUNT - 1, rng)], rng)
+        : shuffle([answer, ...pickDistractors(answer, distractorPool, CHOICE_COUNT - 1, rng)], rng)
     return { mode: opts.mode, answer, choices }
   })
 }
