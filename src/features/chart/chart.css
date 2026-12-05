@@ -314,3 +314,42 @@
   font-size: 14px;
   color: var(--ink-soft);
 }
+
+/* 글꼴 비교: 320px 시트에서도 세 칸이 한 줄에 들어가게 칸 폭을 똑같이 나눈다 */
+.font-compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.font-compare__cell {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+  border-radius: var(--radius-m);
+  background: var(--surface-sunken);
+}
+
+.font-compare__glyph {
+  font-size: 48px;
+  white-space: nowrap;
+}
+
+/* 요음(두 글자)도 한 칸에 들어가게 줄인다 */
+.font-compare--wide .font-compare__glyph {
+  font-size: 34px;
+}
+
+.font-compare__label {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.font-compare__note {
+  margin-top: 4px;
+  word-break: keep-all;
+}

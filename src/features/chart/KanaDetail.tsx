@@ -4,6 +4,7 @@ import { SpeakButton } from '../../components/SpeakButton'
 import { StrokeOrder, StrokePlayButton, strokeCountLabel } from '../../components/StrokeOrder'
 import type { Kana } from '../../data/types'
 import { strokeGlyphs } from '../../lib/strokes'
+import { FontCompare } from './FontCompare'
 
 type Props = {
   kana: Kana | null
@@ -46,6 +47,7 @@ export function KanaDetail({ kana, asSheet = false, onClose }: Props) {
 
       {/* 글자가 바뀌면 재생 상태를 처음으로 되돌리기 위해 key를 건다 */}
       <StrokeBlock key={kana.id} kana={kana} />
+      <FontCompare kana={kana} />
 
       {kana.note && (
         <div className="detail__block">
@@ -86,7 +88,7 @@ function StrokeBlock({ kana }: { kana: Kana }) {
 
   return (
     <div className="detail__block">
-      <span className="detail__block-title">획순</span>
+      <span className="detail__block-title">획순 — 쓸 때는 이 순서로</span>
       <div className="detail__strokes">
         <StrokeOrder kana={kana.kana} size={glyphs.length > 1 ? 88 : 112} run={run} />
         <div className="detail__strokes-side">
