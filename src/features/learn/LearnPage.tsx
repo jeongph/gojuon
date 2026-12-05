@@ -6,7 +6,7 @@ import { RangePicker, defaultSelection, selectedKana } from '../../components/Ra
 import { Segmented } from '../../components/Segmented'
 import { SpeakButton } from '../../components/SpeakButton'
 import { StrokeOrder, StrokePlayButton } from '../../components/StrokeOrder'
-import type { Kana } from '../../data/types'
+import type { Kana, Script } from '../../data/types'
 import { hrefFor } from '../../hooks/useHashRoute'
 import { shuffle } from '../../lib/quiz'
 import { strokeGlyphs } from '../../lib/strokes'
@@ -23,7 +23,7 @@ type StudyState = {
   flipped: boolean
 }
 
-export function LearnPage() {
+export function LearnPage({ script }: { script: Script }) {
   const [phase, setPhase] = useState<Phase>('setup')
   const [selection, setSelection] = useState<Set<string>>(defaultSelection)
   const [front, setFront] = useState<Front>('kana')
@@ -150,7 +150,7 @@ export function LearnPage() {
           <Button variant="ghost" size="large" onClick={() => setPhase('setup')}>
             범위 바꾸기
           </Button>
-          <a className="btn btn--ghost btn--large" href={hrefFor('quiz')}>
+          <a className="btn btn--ghost btn--large" href={hrefFor('quiz', script)}>
             퀴즈로 확인하기
           </a>
         </div>

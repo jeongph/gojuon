@@ -1,7 +1,9 @@
+import type { Script } from '../data/types'
 import type { Route } from '../hooks/useHashRoute'
 import { hrefFor } from '../hooks/useHashRoute'
 import type { Theme } from '../hooks/useTheme'
 import { MoonIcon, SunIcon } from './Icons'
+import { ScriptSwitch } from './ScriptSwitch'
 
 const NAV: { route: Route; label: string }[] = [
   { route: 'chart', label: '표' },
@@ -11,24 +13,28 @@ const NAV: { route: Route; label: string }[] = [
 
 type Props = {
   route: Route
+  script: Script
   theme: Theme
   onToggleTheme: () => void
+  onScriptChange: (script: Script) => void
 }
 
-export function TopBar({ route, theme, onToggleTheme }: Props) {
+export function TopBar({ route, script, theme, onToggleTheme, onScriptChange }: Props) {
   return (
     <header className="topbar">
       <div className="topbar__inner">
-        <a className="wordmark" href={hrefFor('chart')}>
+        <a className="wordmark" href={hrefFor('chart', script)}>
           <span className="wordmark__ko">오십음</span>
           <span className="wordmark__ja">ごじゅうおん</span>
         </a>
+        {/* 넓은 화면에서만 보인다. 좁은 화면은 App이 상단 막대 아래 줄에 따로 둔다. */}
+        <ScriptSwitch className="topbar__script" script={script} onChange={onScriptChange} />
         <nav className="nav" aria-label="주요 화면">
           {NAV.map((item) => (
             <a
               key={item.route}
               className="nav__link"
-              href={hrefFor(item.route)}
+              href={hrefFor(item.route, script)}
               aria-current={route === item.route ? 'page' : undefined}
             >
               {item.label}
