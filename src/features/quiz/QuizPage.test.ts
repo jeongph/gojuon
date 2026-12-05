@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HIRAGANA } from '../../data/hiragana'
 import { SCRIPTS } from '../../data/scripts'
 import type { Question, QuizMode } from '../../lib/quiz'
-import { Choices, Feedback, quizScreenKey } from './QuizPage'
+import { Choices, Feedback, quizQuestionKey, quizScreenKey } from './QuizPage'
 
 const find = (kana: string) => HIRAGANA.find((k) => k.kana === kana)!
 
@@ -106,6 +106,15 @@ describe('퀴즈 화면 키 (바뀌면 창을 맨 위로 올린다)', () => {
 
   it('새로 시작한 판은 같은 첫 문제라도 새 화면이다', () => {
     expect(quizScreenKey('run', { ...run, startedAt: 2000 })).not.toBe(quizScreenKey('run', run))
+  })
+
+  it('문제 키는 답해도 같고 (피드백이 붙을 때 움직이지 않게), 다음 문제나 새 판이면 바뀐다', () => {
+    const answered = { ...run, answered: { chosen: null, typed: 'a', correct: false } }
+    const next = { ...run, index: 1 }
+    const again = { ...run, startedAt: 2000 }
+    expect(quizQuestionKey(answered)).toBe(quizQuestionKey(run))
+    expect(quizQuestionKey(next)).not.toBe(quizQuestionKey(run))
+    expect(quizQuestionKey(again)).not.toBe(quizQuestionKey(run))
   })
 
   it('진행 상태가 없으면 설정 화면으로 본다 (그때 보이는 화면이 설정이므로)', () => {

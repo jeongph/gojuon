@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type Ref, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { KanaPill } from '../../components/KanaPill'
 import { Progress } from '../../components/Progress'
@@ -24,13 +24,18 @@ type CountOption = '10' | '20' | 'all'
 /**
  * 지금 보이는 퀴즈 화면을 가리키는 키. 이 값이 바뀌면 창을 맨 위로 올린다.
  * 설정·결과와 판마다 다르다. 같은 판 안의 다음 문제와 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
- * 다음 문제는 문제 글자가 가려졌을 때만 보일 만큼 올린다(useRevealOnChange).
+ * 새 문제(quizQuestionKey)는 문제가 가려졌을 때만 보일 만큼 맞춘다(useRevealOnChange).
  * 진행 상태가 없으면 아래 렌더처럼 설정 화면이 보이므로 설정으로 본다.
  */
 export function quizScreenKey(phase: Phase, run: Pick<Run, 'startedAt'> | null): string {
   if (!run || phase === 'setup') return 'setup'
   if (phase === 'result') return 'result'
   return `run-${run.startedAt}`
+}
+
+/** 지금 문제를 가리키는 키(판과 순번). 답을 골라도 바뀌지 않아 피드백이 붙을 때는 스크롤을 건드리지 않는다. */
+export function quizQuestionKey(run: Pick<Run, 'startedAt' | 'index'> | null): string {
+  return run ? `${run.startedAt}-${run.index}` : ''
 }
 
 type Run = {
@@ -75,7 +80,8 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [font, setFont] = useState<FontChoice>('hand')
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
-  const stageRef = useRef<HTMLDivElement>(null)
+  const promptRef = useRef<HTMLSpanElement>(null)
+  const typingRef = useRef<HTMLInputElement>(null)
 
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
   const count = countOpt === 'all' ? pool.length : Number(countOpt)
@@ -138,7 +144,8 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   }, [])
 
   useScrollTopOnChange(quizScreenKey(phase, run))
-  useRevealOnChange(stageRef, run ? `${run.startedAt}-${run.index}` : '')
+  // 로마자 입력이면 포커스한 입력칸도 문제와 함께 보이게 한다(입력칸 포커스는 스크롤하지 않는다)
+  useRevealOnChange(quizQuestionKey(run), promptRef, typingRef)
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
@@ -189,10 +196,10 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
         </div>
         <Progress value={run.index + (run.answered ? 1 : 0)} max={run.questions.length} label="퀴즈 진행" />
 
-        <div className="quiz__stage" ref={stageRef}>
-          <Prompt q={q} />
+        <div className="quiz__stage">
+          <Prompt q={q} ref={promptRef} />
           {q.mode === 'typing' ? (
-            <TypingAnswer key={q.answer.id} q={q} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
+            <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
           ) : (
             <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
           )}
@@ -310,18 +317,19 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   )
 }
 
-function Prompt({ q }: { q: Question }) {
+/** ref는 문제의 첫 글줄(가나 글자나 로마자)에 건다. 가운데 정렬된 상자 위쪽보다 실제 글자가 가려졌는지가 중요하다. */
+function Prompt({ q, ref }: { q: Question; ref?: Ref<HTMLSpanElement> }) {
   if (q.mode === 'reading-to-kana') {
     return (
       <div className="quiz__prompt">
-        <span className="quiz__prompt-romaji">{q.answer.romaji}</span>
+        <span className="quiz__prompt-romaji" ref={ref}>{q.answer.romaji}</span>
         <span className="quiz__prompt-korean">{q.answer.korean}</span>
       </div>
     )
   }
   return (
     <div className="quiz__prompt">
-      <span className={`quiz__prompt-glyph kana ${fontClass(q.font)}`} lang="ja">
+      <span className={`quiz__prompt-glyph kana ${fontClass(q.font)}`} lang="ja" ref={ref}>
         {q.answer.kana}
       </span>
     </div>
@@ -383,21 +391,25 @@ export function Choices({ q, answered, onPick }: { q: Question; answered: Run['a
 
 function TypingAnswer({
   q,
+  inputRef,
   answered,
   onSubmit,
   onNext,
 }: {
   q: Question
+  /** 문제와 함께 보이게 스크롤을 맞출 때 부모가 위치를 읽는다 */
+  inputRef: RefObject<HTMLInputElement | null>
   answered: Run['answered']
   onSubmit: (typed: string) => void
   onNext: () => void
 }) {
   const [value, setValue] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
 
+  // 스크롤은 부모(useRevealOnChange)가 맞추므로 포커스만 옮긴다. 그냥 focus()하면 브라우저가 입력칸을
+  // 화면 가운데로 끌어와, 낮은 가로 화면에서 문제 글자가 상단 막대 밑에 가려진다.
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [q])
+    inputRef.current?.focus({ preventScroll: true })
+  }, [q, inputRef])
 
   const state = answered ? (answered.correct ? 'is-correct' : 'is-wrong') : ''
 
