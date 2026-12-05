@@ -212,7 +212,8 @@ export function LearnPage({ script }: { script: Script }) {
             ]}
           />
         </div>
-        <FontOption value={font} onChange={setFont} />
+        {/* 글꼴은 앞면 가나에만 입히므로, 앞면이 소리면 적용할 곳이 없어 옵션을 숨긴다(글꼴 파일도 받지 않는다). */}
+        {front === 'kana' && <FontOption value={font} onChange={setFont} />}
         <div className="setup__footer">
           <Button variant="primary" size="large" disabled={pool.length === 0} onClick={() => begin(pool)}>
             {pool.length}장으로 시작

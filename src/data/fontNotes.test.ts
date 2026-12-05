@@ -21,6 +21,12 @@ describe('FONT_NOTES', () => {
     expect(FONT_NOTES['り']).toBeTruthy()
   })
 
+  it('さ·き·ふ 계열은 이음이 보이는 명조를 짚고, ふ 계열은 양쪽 점의 이음도 말한다', () => {
+    // 고딕(Noto Sans JP)에서는 이 글자들의 획이 모두 떨어져 있고 명조(Noto Serif JP)에서만 이어진다.
+    for (const ch of ['さ', 'ざ', 'き', 'ぎ', 'ふ', 'ぶ', 'ぷ']) expect(FONT_NOTES[ch], ch).toContain('명조')
+    for (const ch of ['ふ', 'ぶ', 'ぷ']) expect(FONT_NOTES[ch], ch).toContain('양쪽 점(셋째·넷째 획)')
+  })
+
   it('안내에 적은 획 수가 획순 데이터와 같다', () => {
     const COUNT: Record<string, number> = { 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6 }
     for (const [key, note] of Object.entries(FONT_NOTES)) {
