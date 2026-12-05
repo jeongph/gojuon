@@ -1,9 +1,8 @@
 /**
- * KanjiVG에서 히라가나 획순 SVG를 받아 src/data/strokes.ts를 생성한다.
+ * KanjiVG에서 가나(히라가나·가타카나) 획순 SVG를 받아 src/data/strokes.ts를 생성한다.
  *
  * 실행: npm run strokes:fetch  (Node 23.6+, 타입 스트리핑으로 .ts를 바로 실행)
  * 네트워크가 필요하며 생성 결과는 커밋한다. 앱 런타임에는 외부 요청이 없다.
- * 가타카나를 추가하면 데이터 파일에서 글자 목록을 자동으로 읽어 함께 생성된다.
  */
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +14,14 @@ const BASE = `https://raw.githubusercontent.com/KanjiVG/kanjivg/${RELEASE}/kanji
 const OUT = fileURLToPath(new URL('../src/data/strokes.ts', import.meta.url))
 const CONCURRENCY = 8
 
-const chars = [...new Set(HIRAGANA.flatMap((k) => Array.from(k.kana)))].sort()
+/**
+ * 가타카나 글자는 히라가나 글자를 +0x60으로 바꿔 얻는다. katakana.ts는 hiragana.ts를 값으로 import하는데,
+ * Node 타입 스트리핑은 확장자 없는 import를 풀지 못해 이 스크립트에서 불러올 수 없다.
+ * 빠진 글자가 있으면 strokes.test.ts가 전체 가나 목록 기준으로 잡는다.
+ */
+const toKatakana = (ch: string) => String.fromCharCode(ch.charCodeAt(0) + 0x60)
+const hiraganaChars = [...new Set(HIRAGANA.flatMap((k) => Array.from(k.kana)))]
+const chars = [...new Set([...hiraganaChars, ...hiraganaChars.map(toKatakana)])].sort()
 
 function fileName(ch: string): string {
   return ch.codePointAt(0)!.toString(16).padStart(5, '0') + '.svg'
@@ -24,7 +30,8 @@ function fileName(ch: string): string {
 /** KanjiVG SVG에서 획 path(순서대로)와 획 번호 좌표를 뽑는다. */
 function parse(svg: string, ch: string): StrokeGlyph {
   const strokes: string[] = []
-  for (const m of svg.matchAll(/<path id="kvg:[0-9a-f]+-s(\d+)" d="([^"]+)"/g)) {
+  // id와 d 사이에 kvg:type 같은 다른 속성이 올 수 있다 (r20260714의 マ)
+  for (const m of svg.matchAll(/<path id="kvg:[0-9a-f]+-s(\d+)"[^>]*?\sd="([^"]+)"/g)) {
     strokes[Number(m[1]) - 1] = m[2]
   }
   const numbers: [number, number][] = []
@@ -57,7 +64,7 @@ function render(glyphs: Map<string, StrokeGlyph>): string {
     ([ch, g]) => `  '${ch}': { strokes: ${JSON.stringify(g.strokes)}, numbers: ${JSON.stringify(g.numbers)} },`,
   )
   return `/*
- * 히라가나 획순 데이터. scripts/fetch-strokes.ts가 생성한 파일이므로 직접 고치지 않는다.
+ * 가나 획순 데이터. scripts/fetch-strokes.ts가 생성한 파일이므로 직접 고치지 않는다.
  *
  * 출처: KanjiVG ${RELEASE} (https://kanjivg.tagaini.net), Copyright (C) Ulrich Apel.
  * 변경 사항: 글자별 SVG에서 획 path와 획 번호 위치만 뽑아 TypeScript 데이터로 옮겼다.
