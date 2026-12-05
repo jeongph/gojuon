@@ -1,32 +1,23 @@
 import type { CSSProperties } from 'react'
-import type { Kana, KanaRow, Vowel } from '../../data/types'
-
-const COL_LABELS: Record<Vowel, { kana: string; romaji: string }> = {
-  a: { kana: 'あ', romaji: 'a' },
-  i: { kana: 'い', romaji: 'i' },
-  u: { kana: 'う', romaji: 'u' },
-  e: { kana: 'え', romaji: 'e' },
-  o: { kana: 'お', romaji: 'o' },
-  ya: { kana: 'ゃ', romaji: 'ya' },
-  yu: { kana: 'ゅ', romaji: 'yu' },
-  yo: { kana: 'ょ', romaji: 'yo' },
-}
+import { SCRIPTS } from '../../data/scripts'
+import type { Kana, KanaRow, Script, Vowel } from '../../data/types'
 
 type Props = {
+  script: Script
   rows: KanaRow[]
   cols: Vowel[]
   selectedId: string | null
   onSelect: (kana: Kana) => void
 }
 
-export function KanaGrid({ rows, cols, selectedId, onSelect }: Props) {
+export function KanaGrid({ script, rows, cols, selectedId, onSelect }: Props) {
   return (
     <div className="grid" style={{ '--cols': cols.length } as CSSProperties} role="grid" aria-label="오십음도">
       <div className="grid__corner" aria-hidden="true" />
       {cols.map((c) => (
         <div className="grid__col-head" key={c} role="columnheader">
-          <span className="kana">{COL_LABELS[c].kana}</span>
-          {COL_LABELS[c].romaji}
+          <span className="kana">{SCRIPTS[script].colKana[c]}</span>
+          {c}
         </div>
       ))}
       {rows.map((row) => (
@@ -41,7 +32,7 @@ function consonantOf(romaji: string): string {
   return romaji.replace(/[aiueo]+$/, '')
 }
 
-function Row({ row, cols, selectedId, onSelect }: { row: KanaRow } & Omit<Props, 'rows'>) {
+function Row({ row, cols, selectedId, onSelect }: { row: KanaRow } & Omit<Props, 'rows' | 'script'>) {
   const byCol = new Map(row.kana.map((k) => [k.col, k]))
   const isN = row.id === 'n'
   return (

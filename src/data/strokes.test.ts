@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { HIRAGANA } from './hiragana'
+import { ALL_KANA } from './scripts'
 import { STROKES, STROKE_VIEWBOX } from './strokes'
 
 describe('획순 데이터', () => {
-  it('모든 히라가나 글자에 획순이 있다 (요음은 글자별로)', () => {
-    const chars = new Set(HIRAGANA.flatMap((k) => Array.from(k.kana)))
+  it('모든 가나 글자에 획순이 있다 (요음은 글자별로)', () => {
+    const chars = new Set(ALL_KANA.flatMap((k) => Array.from(k.kana)))
     for (const ch of chars) expect(STROKES[ch], ch).toBeDefined()
   })
 
@@ -23,7 +23,10 @@ describe('획순 데이터', () => {
   })
 
   it('획수가 표준 획수와 같다', () => {
-    const expected: Record<string, number> = { あ: 3, い: 2, つ: 1, ぬ: 2, ん: 1, が: 5, ぱ: 4, ゃ: 3 }
+    const expected: Record<string, number> = {
+      あ: 3, い: 2, つ: 1, ぬ: 2, ん: 1, が: 5, ぱ: 4, ゃ: 3,
+      ア: 2, シ: 3, ツ: 3, ソ: 2, ン: 2, マ: 2, ヲ: 3, ネ: 4, ガ: 4, パ: 3, ャ: 2,
+    }
     for (const [ch, n] of Object.entries(expected)) expect(STROKES[ch].strokes, ch).toHaveLength(n)
   })
 })

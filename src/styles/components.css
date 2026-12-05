@@ -67,6 +67,27 @@
   margin-left: auto;
 }
 
+/* 문자 전환: 768px 이상은 상단 막대 안(로고 옆), 그보다 좁으면 상단 막대 아래 줄. CSS로만 바꾼다. */
+.topbar__script {
+  display: none;
+}
+
+.script-bar {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+}
+
+@media (min-width: 768px) {
+  .topbar__script {
+    display: block;
+  }
+
+  .script-bar {
+    display: none;
+  }
+}
+
 .nav__link {
   position: relative;
   display: inline-flex;

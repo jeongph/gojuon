@@ -1,44 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { HIRAGANA, HIRAGANA_BASIC, HIRAGANA_DAKUON, HIRAGANA_HANDAKUON, HIRAGANA_YOON } from './hiragana'
+import { exampleToRomaji } from './exampleReading'
 import type { Kana } from './types'
 
 const flat = (rows: { kana: Kana[] }[]) => rows.flatMap((r) => r.kana)
 
 const SMALL_YOON = new Set(['ゃ', 'ゅ', 'ょ'])
-
-/** 요음(2글자)을 먼저 맞추도록 긴 글자부터 정렬한 표 */
-const TABLE = [...HIRAGANA].sort((a, b) => b.kana.length - a.kana.length)
-
-/**
- * 예시 단어를 글자 표의 대표 로마자로 바꾼다. reading 오타를 잡기 위한 테스트 전용 변환이다.
- * っ는 다음 소리의 첫 자음을 겹치고(ch는 t), を는 조사 발음대로 o로 읽는다.
- */
-function toRomaji(word: string): string {
-  let out = ''
-  let geminate = false
-  for (let i = 0; i < word.length; ) {
-    if (word[i] === 'っ') {
-      geminate = true
-      i++
-      continue
-    }
-    if (word[i] === 'を') {
-      out += 'o'
-      i++
-      continue
-    }
-    const k = TABLE.find((t) => word.startsWith(t.kana, i))
-    if (!k) throw new Error(`글자 표에 없는 글자: ${word[i]} (${word})`)
-    let r = k.romaji
-    if (geminate) {
-      r = (r.startsWith('ch') ? 't' : r[0]) + r
-      geminate = false
-    }
-    out += r
-    i += k.kana.length
-  }
-  return out
-}
 
 describe('히라가나 데이터', () => {
   it('세트별 글자 수가 표준 오십음도와 같다', () => {
@@ -122,7 +89,7 @@ describe('예시 단어', () => {
   it('로마자 읽기가 글자 표와 맞는다', () => {
     for (const k of HIRAGANA) {
       for (const e of k.examples) {
-        expect(e.reading.replace(/[\s'-]/g, ''), `${k.kana}: ${e.word}`).toBe(toRomaji(e.word))
+        expect(e.reading.replace(/[\s'-]/g, ''), `${k.kana}: ${e.word}`).toBe(exampleToRomaji(e.word, HIRAGANA))
       }
     }
   })

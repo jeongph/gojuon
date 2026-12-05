@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ScriptSwitch } from './components/ScriptSwitch'
 import { TopBar } from './components/TopBar'
 import { ChartPage } from './features/chart/ChartPage'
 import { LearnPage } from './features/learn/LearnPage'
@@ -8,18 +9,26 @@ import { useTheme } from './hooks/useTheme'
 import { emptyStats, type KanaStats } from './lib/session'
 
 export default function App() {
-  const [route] = useHashRoute()
+  const [{ route, script }, navigate] = useHashRoute()
   const [theme, toggleTheme] = useTheme()
   // 퀴즈 결과는 세션 동안만 기억한다. 새로고침하면 사라진다.
   const [stats, setStats] = useState<KanaStats>(emptyStats)
 
   return (
     <>
-      <TopBar route={route} theme={theme} onToggleTheme={toggleTheme} />
+      <TopBar
+        route={route}
+        script={script}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onScriptChange={(next) => navigate({ route, script: next })}
+      />
+      {/* 좁은 화면용 전환. sticky 상단 막대 밖에 두어 스크롤하면 함께 올라간다. */}
+      <ScriptSwitch className="script-bar" script={script} onChange={(next) => navigate({ route, script: next })} />
       <main className="app-main">
-        {route === 'chart' && <ChartPage />}
-        {route === 'learn' && <LearnPage />}
-        {route === 'quiz' && <QuizPage stats={stats} onStatsChange={setStats} />}
+        {route === 'chart' && <ChartPage script={script} />}
+        {route === 'learn' && <LearnPage script={script} />}
+        {route === 'quiz' && <QuizPage script={script} stats={stats} onStatsChange={setStats} />}
       </main>
       <footer className="app-footer">
         획순 도안은 Ulrich Apel의{' '}
