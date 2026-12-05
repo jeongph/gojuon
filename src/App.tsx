@@ -5,7 +5,7 @@ import { ChartPage } from './features/chart/ChartPage'
 import { LearnPage } from './features/learn/LearnPage'
 import { QuizPage } from './features/quiz/QuizPage'
 import { useHashRoute } from './hooks/useHashRoute'
-import { useScrollTopOnChange } from './hooks/useScrollTopOnChange'
+import { useScrollTopOnChange } from './hooks/useScrollOnChange'
 import { useTheme } from './hooks/useTheme'
 import { emptyStats, type KanaStats } from './lib/session'
 

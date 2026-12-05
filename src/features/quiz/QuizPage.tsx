@@ -8,7 +8,7 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
-import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange'
+import { useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, fontClass } from '../../lib/fonts'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
@@ -23,13 +23,14 @@ type CountOption = '10' | '20' | 'all'
 
 /**
  * 지금 보이는 퀴즈 화면을 가리키는 키. 이 값이 바뀌면 창을 맨 위로 올린다.
- * 설정·결과와 문제마다(판과 순번) 다르고, 같은 문제에서 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
+ * 설정·결과와 판마다 다르다. 같은 판 안의 다음 문제와 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
+ * 다음 문제는 문제 글자가 가려졌을 때만 보일 만큼 올린다(useRevealOnChange).
  * 진행 상태가 없으면 아래 렌더처럼 설정 화면이 보이므로 설정으로 본다.
  */
-export function quizScreenKey(phase: Phase, run: Pick<Run, 'index' | 'startedAt'> | null): string {
+export function quizScreenKey(phase: Phase, run: Pick<Run, 'startedAt'> | null): string {
   if (!run || phase === 'setup') return 'setup'
   if (phase === 'result') return 'result'
-  return `run-${run.startedAt}-${run.index}`
+  return `run-${run.startedAt}`
 }
 
 type Run = {
@@ -74,6 +75,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [font, setFont] = useState<FontChoice>('hand')
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
+  const stageRef = useRef<HTMLDivElement>(null)
 
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
   const count = countOpt === 'all' ? pool.length : Number(countOpt)
@@ -136,6 +138,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   }, [])
 
   useScrollTopOnChange(quizScreenKey(phase, run))
+  useRevealOnChange(stageRef, run ? `${run.startedAt}-${run.index}` : '')
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
@@ -186,7 +189,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
         </div>
         <Progress value={run.index + (run.answered ? 1 : 0)} max={run.questions.length} label="퀴즈 진행" />
 
-        <div className="quiz__stage">
+        <div className="quiz__stage" ref={stageRef}>
           <Prompt q={q} />
           {q.mode === 'typing' ? (
             <TypingAnswer key={q.answer.id} q={q} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />

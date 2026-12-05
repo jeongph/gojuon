@@ -99,8 +99,9 @@ describe('퀴즈 화면 키 (바뀌면 창을 맨 위로 올린다)', () => {
     expect(quizScreenKey('run', answered)).toBe(quizScreenKey('run', run))
   })
 
-  it('다음 문제로 넘어가면 새 화면이다', () => {
-    expect(quizScreenKey('run', { ...run, index: 1 })).not.toBe(quizScreenKey('run', run))
+  it('다음 문제는 같은 판 화면이다 (낮은 화면에서 맞춰 둔 스크롤 위치를 문제마다 잃지 않게)', () => {
+    const next = { ...run, index: 1 }
+    expect(quizScreenKey('run', next)).toBe(quizScreenKey('run', run))
   })
 
   it('새로 시작한 판은 같은 첫 문제라도 새 화면이다', () => {
