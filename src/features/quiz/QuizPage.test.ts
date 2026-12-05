@@ -9,7 +9,7 @@ import { Choices, Feedback } from './QuizPage'
 const find = (kana: string) => HIRAGANA.find((k) => k.kana === kana)!
 
 function render(mode: QuizMode, chosen: string | null) {
-  const q: Question = { mode, answer: find('ちゅ'), choices: ['ちゅ', 'ぎゅ', 'ひゅ', 'ちょ'].map(find) }
+  const q: Question = { mode, answer: find('ちゅ'), choices: ['ちゅ', 'ぎゅ', 'ひゅ', 'ちょ'].map(find), font: 'hand' }
   const answered = chosen ? { chosen: find(chosen), typed: '', correct: chosen === 'ちゅ' } : null
   return renderToStaticMarkup(createElement(Choices, { q, answered, onPick: () => {} }))
 }
@@ -24,7 +24,7 @@ describe('선택지의 오답 짝 표시', () => {
 
   it('가타카나 입력 퀴즈의 오답 안내는 가타카나로 한다', () => {
     const shi = SCRIPTS.katakana.all.find((k) => k.kana === 'シ')!
-    const q: Question = { mode: 'typing', answer: shi, choices: [] }
+    const q: Question = { mode: 'typing', answer: shi, choices: [], font: 'hand' }
     const html = renderToStaticMarkup(
       createElement(Feedback, { q, answered: { chosen: null, typed: 'tsu', correct: false }, onNext: () => {} }),
     )
@@ -45,7 +45,7 @@ describe('닮은 글자 비교 블록', () => {
   const fb = (mode: QuizMode, answer: string, chosen: string | null, typed = '') =>
     renderToStaticMarkup(
       createElement(Feedback, {
-        q: { mode, answer: kfind(answer), choices: [] },
+        q: { mode, answer: kfind(answer), choices: [], font: 'hand' },
         answered: { chosen: chosen ? kfind(chosen) : null, typed, correct: false },
         onNext: () => {},
       }),
@@ -66,5 +66,22 @@ describe('닮은 글자 비교 블록', () => {
   it('닮지 않은 글자를 고르면 비교 블록이 없다', () => {
     expect(fb('kana-to-reading', 'シ', 'サ')).not.toContain('닮은 글자 구별하기')
     expect(fb('typing', 'シ', null, 'sa')).not.toContain('닮은 글자 구별하기')
+  })
+})
+
+describe('문제 글꼴', () => {
+  it('소리 보고 가나 고르기는 선택지 글자에만 글꼴을 입히고 오답 짝 표시에는 입히지 않는다', () => {
+    const q: Question = {
+      mode: 'reading-to-kana',
+      answer: find('ちゅ'),
+      choices: ['ちゅ', 'ぎゅ', 'ひゅ', 'ちょ'].map(find),
+      font: 'mincho',
+    }
+    const answered = { chosen: find('ぎゅ'), typed: '', correct: false }
+    const html = renderToStaticMarkup(createElement(Choices, { q, answered, onPick: () => {} }))
+    const glyphs = html.match(/<span class="choice__glyph[^"]*"/g) ?? []
+    expect(glyphs).toHaveLength(4)
+    for (const g of glyphs) expect(g).toContain('font-mincho')
+    for (const r of reveals(html)) expect(r).not.toContain('font-mincho')
   })
 })

@@ -8,6 +8,8 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
+import { FontOption } from '../../components/FontOption'
+import { type FontChoice, fontClass } from '../../lib/fonts'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
 import { topicParticle } from '../../lib/korean'
 import { selectedKana } from '../../lib/range'
@@ -57,6 +59,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [selection, setSelection] = useRangeSelection(script)
   const [mode, setMode] = useState<QuizMode>('kana-to-reading')
   const [countOpt, setCountOpt] = useState<CountOption>('10')
+  const [font, setFont] = useState<FontChoice>('hand')
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
 
@@ -72,7 +75,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
 
   const start = useCallback(
     (cards: Kana[], n: number, distractorPool: Kana[] = cards) => {
-      const questions = buildQuestions(cards, { count: n, mode, distractorPool })
+      const questions = buildQuestions(cards, { count: n, mode, distractorPool, font })
       setRun({
         questions,
         index: 0,
@@ -87,7 +90,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
       roundAnswers.current = 0
       setPhase('run')
     },
-    [mode],
+    [mode, font],
   )
 
   // 부모 상태(stats) 갱신은 setRun 업데이터 밖에서 해야 렌더 중 setState 경고가 나지 않는다.
@@ -278,6 +281,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
           <span className="setup__label">문제 수</span>
           <Segmented value={countOpt} onChange={setCountOpt} options={COUNT_OPTIONS} aria-label="문제 수" />
         </div>
+        <FontOption value={font} onChange={setFont} />
         <div className="setup__footer">
           <Button variant="primary" size="large" disabled={pool.length < 2} onClick={() => start(pool, count)}>
             {Math.min(count, pool.length)}문제 시작
@@ -300,7 +304,7 @@ function Prompt({ q }: { q: Question }) {
   }
   return (
     <div className="quiz__prompt">
-      <span className="quiz__prompt-glyph kana" lang="ja">
+      <span className={`quiz__prompt-glyph kana ${fontClass(q.font)}`} lang="ja">
         {q.answer.kana}
       </span>
     </div>
@@ -343,7 +347,7 @@ export function Choices({ q, answered, onPick }: { q: Question; answered: Run['a
               {i + 1}
             </span>
             {q.mode === 'reading-to-kana' ? (
-              <span className="choice__glyph kana" lang="ja">
+              <span className={`choice__glyph kana ${fontClass(q.font)}`} lang="ja">
                 {c.kana}
               </span>
             ) : (

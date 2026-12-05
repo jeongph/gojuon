@@ -107,3 +107,16 @@ describe('닮은 글자 오답', () => {
     expect(new Set(q.choices.map((k) => k.kana))).toEqual(new Set(['シ', 'ツ', 'ソ', 'ン']))
   })
 })
+
+describe('문제 글꼴', () => {
+  it('글꼴을 정하지 않으면 손글씨다', () => {
+    for (const q of buildQuestions(basic, { count: 5, mode: 'typing', rng: createRng(1) })) expect(q.font).toBe('hand')
+  })
+
+  it('섞기는 문제마다 글꼴을 정하고 같은 시드면 같다', () => {
+    const a = buildQuestions(basic, { count: 20, mode: 'kana-to-reading', rng: createRng(2), font: 'mix' }).map((q) => q.font)
+    const b = buildQuestions(basic, { count: 20, mode: 'kana-to-reading', rng: createRng(2), font: 'mix' }).map((q) => q.font)
+    expect(a).toEqual(b)
+    expect(new Set(a).size).toBeGreaterThan(1)
+  })
+})
