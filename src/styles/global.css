@@ -67,6 +67,24 @@ p {
   font-feature-settings: 'palt' 0;
 }
 
+/*
+ * 글꼴 비교. 특이성이 .kana와 같으므로 반드시 .kana 뒤에 둔다.
+ * Noto는 400만 받으므로 고딕·명조는 400으로 낮춘다. 600으로 두면 브라우저가 가짜 굵게 그려 모양이 일그러진다.
+ */
+.font-hand {
+  font-family: var(--font-kana);
+}
+
+.font-gothic {
+  font-family: var(--font-kana-gothic);
+  font-weight: 400;
+}
+
+.font-mincho {
+  font-family: var(--font-kana-mincho);
+  font-weight: 400;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
