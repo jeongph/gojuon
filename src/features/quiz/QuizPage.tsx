@@ -59,9 +59,11 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
   const count = countOpt === 'all' ? pool.length : Number(countOpt)
 
-  // 퀴즈 도중에 문자를 바꾸면 새 문자의 시작 화면으로 돌아간다. 두 문자의 문제가 섞이지 않게 한다.
+  // 퀴즈 도중에 문자를 바꾸면 새 문자의 시작 화면으로 돌아간다. 이전 문자의 진행도 버려서
+  // 결과 화면이나 '틀린 글자만 다시'에 두 문자의 문제가 섞이지 않게 한다.
   useEffect(() => {
     setPhase('setup')
+    setRun(null)
   }, [script])
 
   const start = useCallback(
@@ -120,9 +122,11 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
     return () => window.clearTimeout(t)
   }, [run?.answered, run?.finishedAt, next])
 
+  // 푸는 중일 때만 결과 화면으로 넘어간다. 마지막 정답 직후 '그만하기'로 시작 화면에 돌아갔는데
+  // 자동 넘김 타이머가 끝나 결과 화면이 다시 뜨는 것을 막는다.
   useEffect(() => {
-    if (run?.finishedAt) setPhase('result')
-  }, [run?.finishedAt])
+    if (phase === 'run' && run?.finishedAt) setPhase('result')
+  }, [phase, run?.finishedAt])
 
   useEffect(() => {
     if (phase !== 'run' || !run) return
