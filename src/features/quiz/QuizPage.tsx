@@ -5,11 +5,13 @@ import { Progress } from '../../components/Progress'
 import { RangePicker } from '../../components/RangePicker'
 import { Segmented } from '../../components/Segmented'
 import { SCRIPTS, kanaById } from '../../data/scripts'
+import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
 import { topicParticle } from '../../lib/korean'
 import { selectedKana } from '../../lib/range'
+import { SimilarCompare } from './SimilarCompare'
 import { findKanaByRomaji, matchesRomaji, normalizeRomaji } from '../../lib/romaji'
 import { recordAnswer, weakestKana, type KanaStats } from '../../lib/session'
 
@@ -22,6 +24,8 @@ type Run = {
   /** 현재 문제에 대한 답. null이면 아직 답하지 않음 */
   answered: { chosen: Kana | null; typed: string; correct: boolean } | null
   wrong: Kana[]
+  /** 처음 시작한 출제 범위. '틀린 글자만 다시'도 오답 선택지는 여기서 고른다. */
+  pool: Kana[]
   streak: number
   bestStreak: number
   startedAt: number
@@ -67,13 +71,14 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   }, [script])
 
   const start = useCallback(
-    (cards: Kana[], n: number) => {
-      const questions = buildQuestions(cards, { count: n, mode })
+    (cards: Kana[], n: number, distractorPool: Kana[] = cards) => {
+      const questions = buildQuestions(cards, { count: n, mode, distractorPool })
       setRun({
         questions,
         index: 0,
         answered: null,
         wrong: [],
+        pool: distractorPool,
         streak: 0,
         bestStreak: 0,
         startedAt: Date.now(),
@@ -235,7 +240,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
         )}
         <div className="btn-row">
           {run.wrong.length > 0 && (
-            <Button variant="primary" size="large" onClick={() => start(run.wrong, run.wrong.length)}>
+            <Button variant="primary" size="large" onClick={() => start(run.wrong, run.wrong.length, run.pool)}>
               틀린 글자만 다시
             </Button>
           )}
@@ -420,6 +425,7 @@ export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['
       </div>
     )
   }
+  const picked = pickedKana(q, answered)
   return (
     <div className="feedback" aria-live="polite">
       <span className="feedback__text feedback__text--bad">
@@ -429,18 +435,26 @@ export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['
         </span>
       </span>
       <PickedNote q={q} answered={answered} />
+      {/* '다음'은 자동 포커스로 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
       <Button variant="primary" onClick={onNext} autoFocus={q.mode !== 'typing'}>
         다음
       </Button>
+      {picked && areSimilar(q.answer, picked) && <SimilarCompare answer={q.answer} picked={picked} />}
     </div>
   )
+}
+
+/** 내가 고른 글자. 입력형이면 입력한 로마자에 맞는 글자를 정답과 같은 문자에서 찾는다(없으면 null). */
+export function pickedKana(q: Question, answered: NonNullable<Run['answered']>): Kana | null {
+  if (q.mode !== 'typing') return answered.chosen
+  return findKanaByRomaji(normalizeRomaji(answered.typed), SCRIPTS[q.answer.script].all)
 }
 
 /** 오답일 때 내가 고른(입력한) 답이 무슨 글자·소리였는지 한 줄로 알려 준다. */
 function PickedNote({ q, answered }: { q: Question; answered: NonNullable<Run['answered']> }) {
   if (q.mode === 'typing') {
     const typed = normalizeRomaji(answered.typed)
-    const match = findKanaByRomaji(typed, SCRIPTS[q.answer.script].all)
+    const match = pickedKana(q, answered)
     if (!match) return <span className="feedback__picked">입력한 {typed}에 맞는 글자는 없습니다</span>
     return (
       <span className="feedback__picked">
@@ -453,7 +467,7 @@ function PickedNote({ q, answered }: { q: Question; answered: NonNullable<Run['a
       </span>
     )
   }
-  const picked = answered.chosen
+  const picked = pickedKana(q, answered)
   if (!picked) return null
   if (q.mode === 'reading-to-kana') {
     return (

@@ -1,4 +1,5 @@
 import { SCRIPTS } from '../data/scripts'
+import { SIMILAR_GROUPS } from '../data/similar'
 import type { Kana, KanaRow, Script } from '../data/types'
 
 /**
@@ -12,13 +13,27 @@ function rowOption(row: KanaRow): RangeOption {
   return { key: row.id, chip: row.kana[0].kana, suffix: row.id === 'n' ? '' : '행', kana: row.kana }
 }
 
+/**
+ * 범위 선택의 묶음. 행 묶음 셋 뒤에, 그 문자에 닮은 글자 묶음이 있으면 '닮은 글자'를 붙인다(지금은 가타카나만).
+ * 닮은 글자 선택지는 행과 같은 모양이라 화면은 고치지 않고, 행과 겹친 글자는 selectedKana가 한 번만 낸다.
+ */
 export function rangeGroups(script: Script): RangeGroup[] {
   const data = SCRIPTS[script]
-  return [
+  const groups: RangeGroup[] = [
     { title: '기본(청음)', options: data.basic.map(rowOption) },
     { title: '탁음·반탁음', options: [...data.dakuon, ...data.handakuon].map(rowOption) },
     { title: '요음', options: data.yoon.map(rowOption) },
   ]
+  const similar = SIMILAR_GROUPS.filter((g) => g.script === script).map(
+    (g): RangeOption => ({
+      key: g.key,
+      chip: g.chars.join(''),
+      suffix: '',
+      kana: g.chars.map((ch) => data.all.find((k) => k.kana === ch)!),
+    }),
+  )
+  if (similar.length > 0) groups.push({ title: '닮은 글자', options: similar })
+  return groups
 }
 
 /** 처음 고른 상태: 그 문자의 청음 행 전체 */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { STROKE_TIMING, strokeGlyphs, strokeTimeline } from './strokes'
+import { STROKES } from '../data/strokes'
+import { STROKE_TIMING, strokeEndpoints, strokeGlyphs, strokeTimeline } from './strokes'
 
 describe('strokeGlyphs', () => {
   it('요음은 큰 글자와 작은 글자로 나눠 순서대로 돌려준다', () => {
@@ -31,5 +32,26 @@ describe('strokeTimeline', () => {
 
   it('획이 없으면 길이 0인 타임라인이다', () => {
     expect(strokeTimeline([])).toEqual({ steps: [], total: 0 })
+  })
+})
+
+describe('strokeEndpoints', () => {
+  it('M과 상대 곡선 c로 시작점과 끝점을 구한다', () => {
+    expect(strokeEndpoints('M10,20c1,1,2,2,3,4c0,0,1,1,5,-6')).toEqual({ start: [10, 20], end: [18, 18] })
+    expect(strokeEndpoints('M0,0c1,1,2,2,3,3,1,1,2,2,4,4').end).toEqual([7, 7])
+    expect(strokeEndpoints('M1.5.5c0,0,0,0,1,1')).toEqual({ start: [1.5, 0.5], end: [2.5, 1.5] })
+    expect(() => strokeEndpoints('M0,0L1,1')).toThrow()
+  })
+
+  it('획순 데이터의 모든 획을 읽을 수 있고 끝점이 칸 근처에 있다', () => {
+    for (const g of Object.values(STROKES)) {
+      for (const d of g.strokes) {
+        const { end } = strokeEndpoints(d)
+        for (const v of end) {
+          expect(v).toBeGreaterThan(-5)
+          expect(v).toBeLessThan(114)
+        }
+      }
+    }
   })
 })

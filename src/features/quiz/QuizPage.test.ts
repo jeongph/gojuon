@@ -39,3 +39,32 @@ describe('선택지의 오답 짝 표시', () => {
     expect(html).toMatch(/choice is-wrong[\s\S]*?<span class="choice__reveal[^"]*"[^>]*>ぎゅ<\/span>/)
   })
 })
+
+describe('닮은 글자 비교 블록', () => {
+  const kfind = (c: string) => SCRIPTS.katakana.all.find((k) => k.kana === c)!
+  const fb = (mode: QuizMode, answer: string, chosen: string | null, typed = '') =>
+    renderToStaticMarkup(
+      createElement(Feedback, {
+        q: { mode, answer: kfind(answer), choices: [] },
+        answered: { chosen: chosen ? kfind(chosen) : null, typed, correct: false },
+        onNext: () => {},
+      }),
+    )
+
+  it('닮은 글자를 고르면 비교 블록이 나온다', () => {
+    expect(fb('kana-to-reading', 'シ', 'ツ')).toContain('닮은 글자 구별하기')
+    expect(fb('reading-to-kana', 'マ', 'ア')).toContain('닮은 글자 구별하기')
+    expect(fb('typing', 'シ', null, 'tsu')).toContain('닮은 글자 구별하기')
+  })
+
+  it('다음 버튼이 비교 블록보다 앞에 있어, 다음에 포커스가 갈 때 화면이 비교 블록 끝까지 내려가지 않는다', () => {
+    const html = fb('kana-to-reading', 'シ', 'ツ')
+    expect(html.indexOf('다음')).toBeGreaterThan(-1)
+    expect(html.indexOf('다음')).toBeLessThan(html.indexOf('닮은 글자 구별하기'))
+  })
+
+  it('닮지 않은 글자를 고르면 비교 블록이 없다', () => {
+    expect(fb('kana-to-reading', 'シ', 'サ')).not.toContain('닮은 글자 구별하기')
+    expect(fb('typing', 'シ', null, 'sa')).not.toContain('닮은 글자 구별하기')
+  })
+})
