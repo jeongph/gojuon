@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  public/og-image.png 원본 (1200x630).
+
+  색은 src/styles/tokens.css 라이트 테마 값, 획순 칸은 src/components/StrokeOrder.tsx의 十字 칸을 옮겼다.
+  あ 획 경로와 번호 위치는 src/data/strokes.ts의 KanjiVG 데이터를 그대로 썼다.
+  획순 데이터: KanjiVG (https://kanjivg.tagaini.net), Copyright (C) Ulrich Apel.
+  이 파일과 og-image.png의 획 그림은 원 저작물과 같은 CC BY-SA 3.0 라이선스를 따른다.
+  https://creativecommons.org/licenses/by-sa/3.0/
+
+  다시 만들기 (macOS, Chrome 설치 필요, 저장소 루트에서):
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=8000 \
+      --screenshot=public/og-image.png "file://$PWD/scripts/og-image.html"
+
+  toy-box 카드는 이 이미지를 8:5로 잘라(좌우 96px) 오른쪽 위에 플랫폼 배지를 얹는다.
+  내용은 가로 150~1050px 안에 두고, 오른쪽 위(x 850 이상, y 170 미만)는 비워 둔다.
+  가타카나 등 범위가 바뀌어도 맞도록 문구는 '일본어 글자'로 썼다.
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=block" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+<style>
+  :root {
+    --paper: #f4f5f2; --surface: #ffffff; --ink: #24282d; --ink-soft: #6b7079; --ink-faint: #9aa0a8;
+    --line: #dcdfd8; --line-strong: #c6cac2; --ai: #2f5583;
+    --font-ui: 'Pretendard Variable', Pretendard, sans-serif;
+    --font-kana: 'Klee One', 'Hiragino Sans', sans-serif;
+  }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--font-ui);
+    display: grid; grid-template-columns: 380px 1fr; align-items: center; column-gap: 64px;
+    padding: 0 150px;
+  }
+  .sheet {
+    width: 380px; height: 380px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 18px; padding: 30px;
+  }
+  svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .frame { fill: none; stroke: var(--line-strong); stroke-width: 0.7; }
+  .cross { stroke: var(--line-strong); stroke-width: 0.6; stroke-dasharray: 2 2; }
+  .path, .guide { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .guide { opacity: 0.12; }
+  .drawing { stroke: var(--ai); }
+  .num { font-family: var(--font-ui); font-size: 7px; font-weight: 600; fill: var(--ink-soft); }
+  h1 { font-size: 88px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .reading { font-family: var(--font-kana); font-weight: 600; font-size: 44px; color: var(--ai); margin-top: 18px; letter-spacing: 0.04em; }
+  .desc { font-size: 30px; font-weight: 500; color: var(--ink-soft); margin-top: 40px; line-height: 1.5; }
+  .url { font-size: 22px; font-weight: 500; color: var(--ink-faint); margin-top: 44px; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <svg viewBox="0 0 109 109" aria-hidden="true">
+      <rect class="frame" x="0.35" y="0.35" width="108.3" height="108.3" />
+      <line class="cross" x1="54.5" y1="0.6" x2="54.5" y2="108.4" />
+      <line class="cross" x1="0.6" y1="54.5" x2="108.4" y2="54.5" />
+      <path class="guide" d="M65.63,44.12c0.75,1.12,1.16,4.39,0.5,6.12c-4.62,12.26-11.24,23.76-25.37,35.76c-6.86,5.83-15.88,3.75-16.25-8.38c-0.34-10.87,13.38-23.12,32.38-26.74c12.42-2.37,27,1.38,30.5,12.75c4.05,13.18-3.76,26.37-20.88,30.49" />
+      <path class="path" d="M31.01,33c0.88,0.88,2.75,1.82,5.25,1.75c8.62-0.25,20-2.12,29.5-4.25c1.51-0.34,4.62-0.88,6.62-0.5" />
+      <path class="path" d="M49.76,17.62c0.88,1,1.82,3.26,1.38,5.25c-3.75,16.75-6.25,38.13-5.13,53.63c0.41,5.7,1.88,10.88,3.38,13.62" />
+      <path id="third" class="path drawing" d="M65.63,44.12c0.75,1.12,1.16,4.39,0.5,6.12c-4.62,12.26-11.24,23.76-25.37,35.76c-6.86,5.83-15.88,3.75-16.25-8.38c-0.34-10.87,13.38-23.12,32.38-26.74c12.42-2.37,27,1.38,30.5,12.75c4.05,13.18-3.76,26.37-20.88,30.49" />
+      <text class="num" x="22.51" y="35">1</text>
+      <text class="num" x="41.51" y="19">2</text>
+      <text class="num" x="57.51" y="42">3</text>
+    </svg>
+  </div>
+  <div>
+    <h1>오십음</h1>
+    <p class="reading">ごじゅうおん</p>
+    <p class="desc">일본어 글자를<br />표, 카드, 퀴즈로 외우는 연습장</p>
+    <p class="url">jeongph.github.io/gojuon</p>
+  </div>
+  <script>
+    // 3획째를 그리는 도중의 한 장면: 앱 재생 화면처럼 그리는 획만 쪽빛으로 둔다
+    const p = document.getElementById('third');
+    const len = Math.ceil(p.getTotalLength()) + 1;
+    p.style.strokeDasharray = len;
+    p.style.strokeDashoffset = len * 0.42;
+  </script>
+</body>
+</html>
