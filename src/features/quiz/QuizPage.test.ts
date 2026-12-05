@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HIRAGANA } from '../../data/hiragana'
 import { SCRIPTS } from '../../data/scripts'
 import type { Question, QuizMode } from '../../lib/quiz'
-import { Choices, Feedback } from './QuizPage'
+import { Choices, Feedback, quizScreenKey } from './QuizPage'
 
 const find = (kana: string) => HIRAGANA.find((k) => k.kana === kana)!
 
@@ -83,5 +83,32 @@ describe('문제 글꼴', () => {
     expect(glyphs).toHaveLength(4)
     for (const g of glyphs) expect(g).toContain('font-mincho')
     for (const r of reveals(html)) expect(r).not.toContain('font-mincho')
+  })
+})
+
+describe('퀴즈 화면 키 (바뀌면 창을 맨 위로 올린다)', () => {
+  const run = { index: 0, startedAt: 1000 }
+
+  it('설정, 문제, 결과는 서로 다른 화면이다', () => {
+    const keys = [quizScreenKey('setup', null), quizScreenKey('run', run), quizScreenKey('result', run)]
+    expect(new Set(keys).size).toBe(3)
+  })
+
+  it('답을 고르는 것은 같은 화면이다 (피드백이 나타날 때 맨 위로 튀지 않게)', () => {
+    const answered = { ...run, answered: { chosen: null, typed: 'a', correct: false } }
+    expect(quizScreenKey('run', answered)).toBe(quizScreenKey('run', run))
+  })
+
+  it('다음 문제로 넘어가면 새 화면이다', () => {
+    expect(quizScreenKey('run', { ...run, index: 1 })).not.toBe(quizScreenKey('run', run))
+  })
+
+  it('새로 시작한 판은 같은 첫 문제라도 새 화면이다', () => {
+    expect(quizScreenKey('run', { ...run, startedAt: 2000 })).not.toBe(quizScreenKey('run', run))
+  })
+
+  it('진행 상태가 없으면 설정 화면으로 본다 (그때 보이는 화면이 설정이므로)', () => {
+    expect(quizScreenKey('run', null)).toBe(quizScreenKey('setup', null))
+    expect(quizScreenKey('result', null)).toBe(quizScreenKey('setup', null))
   })
 })

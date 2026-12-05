@@ -9,6 +9,7 @@ import { StrokeOrder, StrokePlayButton } from '../../components/StrokeOrder'
 import type { Kana, Script } from '../../data/types'
 import { hrefFor } from '../../hooks/useHashRoute'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
+import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, type KanaFont, assignFonts, fontClass } from '../../lib/fonts'
 import { shuffle } from '../../lib/quiz'
@@ -74,6 +75,9 @@ export function LearnPage({ script }: { script: Script }) {
   useEffect(() => {
     if (phase === 'study' && study && study.queue.length === 0) setPhase('done')
   }, [phase, study])
+
+  // 설정·카드·끝 화면이 바뀔 때만 맨 위로 올린다. 카드끼리는 높이가 같아 넘겨도 버튼이 제자리에 있게 둔다.
+  useScrollTopOnChange(phase)
 
   useEffect(() => {
     if (phase !== 'study') return

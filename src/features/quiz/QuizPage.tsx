@@ -8,6 +8,7 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
+import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, fontClass } from '../../lib/fonts'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
@@ -19,6 +20,17 @@ import { recordAnswer, weakestKana, type KanaStats } from '../../lib/session'
 
 type Phase = 'setup' | 'run' | 'result'
 type CountOption = '10' | '20' | 'all'
+
+/**
+ * 지금 보이는 퀴즈 화면을 가리키는 키. 이 값이 바뀌면 창을 맨 위로 올린다.
+ * 설정·결과와 문제마다(판과 순번) 다르고, 같은 문제에서 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
+ * 진행 상태가 없으면 아래 렌더처럼 설정 화면이 보이므로 설정으로 본다.
+ */
+export function quizScreenKey(phase: Phase, run: Pick<Run, 'index' | 'startedAt'> | null): string {
+  if (!run || phase === 'setup') return 'setup'
+  if (phase === 'result') return 'result'
+  return `run-${run.startedAt}-${run.index}`
+}
 
 type Run = {
   questions: Question[]
@@ -122,6 +134,8 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
       return { ...r, index: r.index + 1, answered: null }
     })
   }, [])
+
+  useScrollTopOnChange(quizScreenKey(phase, run))
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
