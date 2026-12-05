@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { KanaPill } from '../../components/KanaPill'
 import { Progress } from '../../components/Progress'
-import { RangePicker, defaultSelection, selectedKana } from '../../components/RangePicker'
+import { RangePicker } from '../../components/RangePicker'
 import { Segmented } from '../../components/Segmented'
 import { SpeakButton } from '../../components/SpeakButton'
 import { StrokeOrder, StrokePlayButton } from '../../components/StrokeOrder'
 import type { Kana, Script } from '../../data/types'
 import { hrefFor } from '../../hooks/useHashRoute'
+import { useRangeSelection } from '../../hooks/useRangeSelection'
 import { shuffle } from '../../lib/quiz'
+import { selectedKana } from '../../lib/range'
 import { strokeGlyphs } from '../../lib/strokes'
 
 type Front = 'kana' | 'reading'
@@ -25,12 +27,17 @@ type StudyState = {
 
 export function LearnPage({ script }: { script: Script }) {
   const [phase, setPhase] = useState<Phase>('setup')
-  const [selection, setSelection] = useState<Set<string>>(defaultSelection)
+  const [selection, setSelection] = useRangeSelection(script)
   const [front, setFront] = useState<Front>('kana')
   const [order, setOrder] = useState<Order>('chart')
   const [study, setStudy] = useState<StudyState | null>(null)
 
-  const pool = useMemo(() => selectedKana(selection), [selection])
+  const pool = useMemo(() => selectedKana(script, selection), [script, selection])
+
+  // 카드를 넘기는 도중에 문자를 바꾸면 새 문자의 시작 화면으로 돌아간다.
+  useEffect(() => {
+    setPhase('setup')
+  }, [script])
 
   const begin = useCallback(
     (cards: Kana[]) => {
@@ -171,7 +178,7 @@ export function LearnPage({ script }: { script: Script }) {
       <div className="setup">
         <div className="setup__section">
           <span className="setup__label">범위</span>
-          <RangePicker selection={selection} onChange={setSelection} />
+          <RangePicker script={script} selection={selection} onChange={setSelection} />
         </div>
         <div className="setup__section">
           <span className="setup__label">앞면</span>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Segmented } from '../../components/Segmented'
-import { HIRAGANA_BASIC, HIRAGANA_DAKUON, HIRAGANA_HANDAKUON, HIRAGANA_YOON } from '../../data/hiragana'
-import type { Kana, Vowel } from '../../data/types'
+import { SCRIPTS } from '../../data/scripts'
+import type { Kana, Script, Vowel } from '../../data/types'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { KanaDetail } from './KanaDetail'
 import { KanaGrid } from './KanaGrid'
@@ -17,27 +17,29 @@ const TABS: { value: Tab; label: string }[] = [
 const GOJUON: Vowel[] = ['a', 'i', 'u', 'e', 'o']
 const YOON: Vowel[] = ['ya', 'yu', 'yo']
 
-function rowsFor(tab: Tab) {
+function rowsFor(tab: Tab, script: Script) {
+  const data = SCRIPTS[script]
   switch (tab) {
     case 'basic':
-      return { rows: HIRAGANA_BASIC, cols: GOJUON }
+      return { rows: data.basic, cols: GOJUON }
     case 'daku':
-      return { rows: [...HIRAGANA_DAKUON, ...HIRAGANA_HANDAKUON], cols: GOJUON }
+      return { rows: [...data.dakuon, ...data.handakuon], cols: GOJUON }
     case 'yoon':
-      return { rows: HIRAGANA_YOON, cols: YOON }
+      return { rows: data.yoon, cols: YOON }
   }
 }
 
-export function ChartPage() {
+export function ChartPage({ script }: { script: Script }) {
   const [tab, setTab] = useState<Tab>('basic')
-  const { rows, cols } = useMemo(() => rowsFor(tab), [tab])
+  const { rows, cols } = useMemo(() => rowsFor(tab, script), [tab, script])
   const flat = useMemo(() => rows.flatMap((r) => r.kana), [rows])
   const isDesktop = useMediaQuery('(min-width: 900px)')
 
   // 데스크톱은 첫 글자를 미리 보여 주고, 모바일은 사용자가 누를 때만 시트를 연다.
-  const [selected, setSelected] = useState<Kana | null>(() => (isDesktop ? HIRAGANA_BASIC[0].kana[0] : null))
+  const [selected, setSelected] = useState<Kana | null>(() => (isDesktop ? SCRIPTS[script].basic[0].kana[0] : null))
   const [sheetOpen, setSheetOpen] = useState(false)
 
+  // 탭이나 문자가 바뀌면 flat이 바뀌어, 데스크톱은 새 첫 글자를 고르고 모바일은 시트를 닫는다.
   useEffect(() => {
     setSelected(isDesktop ? flat[0] : null)
     setSheetOpen(false)
@@ -83,7 +85,7 @@ export function ChartPage() {
       </div>
 
       <div className="chart">
-        <KanaGrid rows={rows} cols={cols} selectedId={selected?.id ?? null} onSelect={select} />
+        <KanaGrid script={script} rows={rows} cols={cols} selectedId={selected?.id ?? null} onSelect={select} />
 
         {isDesktop && <KanaDetail kana={selected} />}
 

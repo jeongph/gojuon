@@ -26,9 +26,9 @@ export default function App() {
       {/* 좁은 화면용 전환. sticky 상단 막대 밖에 두어 스크롤하면 함께 올라간다. */}
       <ScriptSwitch className="script-bar" script={script} onChange={(next) => navigate({ route, script: next })} />
       <main className="app-main">
-        {route === 'chart' && <ChartPage />}
+        {route === 'chart' && <ChartPage script={script} />}
         {route === 'learn' && <LearnPage script={script} />}
-        {route === 'quiz' && <QuizPage stats={stats} onStatsChange={setStats} />}
+        {route === 'quiz' && <QuizPage script={script} stats={stats} onStatsChange={setStats} />}
       </main>
       <footer className="app-footer">
         획순 도안은 Ulrich Apel의{' '}

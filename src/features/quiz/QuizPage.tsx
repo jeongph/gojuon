@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { KanaPill } from '../../components/KanaPill'
 import { Progress } from '../../components/Progress'
-import { RangePicker, defaultSelection, selectedKana } from '../../components/RangePicker'
+import { RangePicker } from '../../components/RangePicker'
 import { Segmented } from '../../components/Segmented'
-import { HIRAGANA } from '../../data/hiragana'
-import type { Kana } from '../../data/types'
+import { SCRIPTS, kanaById } from '../../data/scripts'
+import type { Kana, Script } from '../../data/types'
+import { useRangeSelection } from '../../hooks/useRangeSelection'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
 import { topicParticle } from '../../lib/korean'
+import { selectedKana } from '../../lib/range'
 import { findKanaByRomaji, matchesRomaji, normalizeRomaji } from '../../lib/romaji'
 import { recordAnswer, weakestKana, type KanaStats } from '../../lib/session'
 
@@ -41,20 +43,26 @@ const COUNT_OPTIONS: { value: CountOption; label: string }[] = [
 const CORRECT_ADVANCE_MS = 650
 
 type Props = {
+  script: Script
   stats: KanaStats
   onStatsChange: (next: KanaStats) => void
 }
 
-export function QuizPage({ stats, onStatsChange }: Props) {
+export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [phase, setPhase] = useState<Phase>('setup')
-  const [selection, setSelection] = useState<Set<string>>(defaultSelection)
+  const [selection, setSelection] = useRangeSelection(script)
   const [mode, setMode] = useState<QuizMode>('kana-to-reading')
   const [countOpt, setCountOpt] = useState<CountOption>('10')
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
 
-  const pool = useMemo(() => selectedKana(selection), [selection])
+  const pool = useMemo(() => selectedKana(script, selection), [script, selection])
   const count = countOpt === 'all' ? pool.length : Number(countOpt)
+
+  // 퀴즈 도중에 문자를 바꾸면 새 문자의 시작 화면으로 돌아간다. 두 문자의 문제가 섞이지 않게 한다.
+  useEffect(() => {
+    setPhase('setup')
+  }, [script])
 
   const start = useCallback(
     (cards: Kana[], n: number) => {
@@ -170,9 +178,10 @@ export function QuizPage({ stats, onStatsChange }: Props) {
     const total = run.questions.length
     const correct = total - run.wrong.length
     const seconds = Math.max(1, Math.round(((run.finishedAt ?? Date.now()) - run.startedAt) / 1000))
+    // 세션 통계는 id로 쌓이므로 두 문자의 글자가 함께 들어 있을 수 있다.
     const sessionWeak = weakestKana(stats)
-      .map((id) => HIRAGANA.find((k) => k.id === id)!)
-      .filter(Boolean)
+      .map(kanaById)
+      .filter((k): k is Kana => k !== undefined)
     const totalAnswers = Object.values(stats).reduce((n, s) => n + s.correct + s.wrong, 0)
     const showSession = totalAnswers > roundAnswers.current && sessionWeak.length > 0
 
@@ -250,7 +259,7 @@ export function QuizPage({ stats, onStatsChange }: Props) {
       <div className="setup">
         <div className="setup__section">
           <span className="setup__label">범위</span>
-          <RangePicker selection={selection} onChange={setSelection} />
+          <RangePicker script={script} selection={selection} onChange={setSelection} />
         </div>
         <div className="setup__section">
           <span className="setup__label">방식</span>
@@ -398,7 +407,7 @@ function TypingAnswer({
   )
 }
 
-function Feedback({ q, answered, onNext }: { q: Question; answered: Run['answered']; onNext: () => void }) {
+export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['answered']; onNext: () => void }) {
   if (!answered) return <div className="feedback" aria-live="polite" />
   if (answered.correct) {
     return (
@@ -427,7 +436,7 @@ function Feedback({ q, answered, onNext }: { q: Question; answered: Run['answere
 function PickedNote({ q, answered }: { q: Question; answered: NonNullable<Run['answered']> }) {
   if (q.mode === 'typing') {
     const typed = normalizeRomaji(answered.typed)
-    const match = findKanaByRomaji(typed, HIRAGANA)
+    const match = findKanaByRomaji(typed, SCRIPTS[q.answer.script].all)
     if (!match) return <span className="feedback__picked">입력한 {typed}에 맞는 글자는 없습니다</span>
     return (
       <span className="feedback__picked">
