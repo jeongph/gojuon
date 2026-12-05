@@ -39,3 +39,26 @@ describe('선택지의 오답 짝 표시', () => {
     expect(html).toMatch(/choice is-wrong[\s\S]*?<span class="choice__reveal[^"]*"[^>]*>ぎゅ<\/span>/)
   })
 })
+
+describe('닮은 글자 비교 블록', () => {
+  const kfind = (c: string) => SCRIPTS.katakana.all.find((k) => k.kana === c)!
+  const fb = (mode: QuizMode, answer: string, chosen: string | null, typed = '') =>
+    renderToStaticMarkup(
+      createElement(Feedback, {
+        q: { mode, answer: kfind(answer), choices: [] },
+        answered: { chosen: chosen ? kfind(chosen) : null, typed, correct: false },
+        onNext: () => {},
+      }),
+    )
+
+  it('닮은 글자를 고르면 비교 블록이 나온다', () => {
+    expect(fb('kana-to-reading', 'シ', 'ツ')).toContain('닮은 글자 구별하기')
+    expect(fb('reading-to-kana', 'マ', 'ア')).toContain('닮은 글자 구별하기')
+    expect(fb('typing', 'シ', null, 'tsu')).toContain('닮은 글자 구별하기')
+  })
+
+  it('닮지 않은 글자를 고르면 비교 블록이 없다', () => {
+    expect(fb('kana-to-reading', 'シ', 'サ')).not.toContain('닮은 글자 구별하기')
+    expect(fb('typing', 'シ', null, 'sa')).not.toContain('닮은 글자 구별하기')
+  })
+})

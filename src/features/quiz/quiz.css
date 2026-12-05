@@ -237,6 +237,58 @@
   margin: 0 1px;
 }
 
+/* 닮은 글자 비교: 정답(왼쪽)과 고른 글자를 두 칸으로. 320px에서도 한 줄에 들어가게 칸을 반씩 나눈다. */
+.similar {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.similar__title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.similar__pair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.similar__cell {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.similar__label {
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.similar__reading {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.similar__hint {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
 .quiz__keys {
   color: var(--ink-faint);
   font-size: 13px;
