@@ -33,3 +33,33 @@ export function strokeTimeline(lengths: number[], t = STROKE_TIMING): { steps: S
   }
   return { steps, total: steps.length > 0 ? cursor - t.gapMs : 0 }
 }
+
+export type Point = [number, number]
+
+/**
+ * KanjiVG 획 path의 시작점과 끝점. 데이터는 절대 이동 M과 상대 3차 곡선 c만 쓴다.
+ * c 뒤에는 좌표 6개 묶음이 여러 번 이어질 수 있고, 묶음마다 마지막 두 값만큼 현재 점이 움직인다.
+ * 숫자 사이 구분자가 생략될 수 있어('1.5.5'는 1.5와 .5) 정규식으로 숫자를 뽑는다.
+ * 다른 명령이 나오면 끝점을 틀리게 계산하지 않도록 오류를 던진다.
+ */
+export function strokeEndpoints(d: string): { start: Point; end: Point } {
+  let start: Point | null = null
+  let x = 0
+  let y = 0
+  for (const [, cmd, args] of d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
+    const nums = (args.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number)
+    if (cmd === 'M' && nums.length === 2) {
+      ;[x, y] = nums
+      start ??= [x, y]
+    } else if (cmd === 'c' && nums.length > 0 && nums.length % 6 === 0) {
+      for (let i = 0; i < nums.length; i += 6) {
+        x += nums[i + 4]
+        y += nums[i + 5]
+      }
+    } else {
+      throw new Error(`지원하지 않는 획 path 명령: ${cmd}${args}`)
+    }
+  }
+  if (!start) throw new Error(`획 path가 M으로 시작하지 않음: ${d}`)
+  return { start, end: [x, y] }
+}
