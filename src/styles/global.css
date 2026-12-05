@@ -118,6 +118,8 @@ p {
   color: var(--ink-faint);
   font-size: 12px;
   text-align: center;
+  /* 좁은 화면에서 "만들/었으며"처럼 낱말 가운데서 줄이 바뀌지 않게 한다 */
+  word-break: keep-all;
 }
 
 .app-footer a {
