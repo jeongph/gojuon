@@ -17,8 +17,13 @@ export function strokeGlyphs(kana: string): GlyphStrokes[] {
   return out
 }
 
-/** 획 그리기 속도. 길이 단위는 KanjiVG 뷰박스 좌표(109 기준). */
-export const STROKE_TIMING = { msPerUnit: 7, minMs: 260, maxMs: 900, gapMs: 140 }
+/**
+ * 획 그리기 속도. 길이 단위는 KanjiVG 뷰박스 좌표(109 기준).
+ * - gapMs: 획과 획 사이. 그 사이에 다음 획으로 넘어가는 점선(travelMs 동안 나타남)을 보고 다음 획이 시작되게 넉넉히 둔다.
+ * - travelMs: 획 사이 점선이 나타나는 시간.
+ * - travelHoldMs: 마지막 획이 끝난 뒤 점선을 남겨 두는 시간.
+ */
+export const STROKE_TIMING = { msPerUnit: 7, minMs: 260, maxMs: 900, gapMs: 520, travelMs: 260, travelHoldMs: 800 }
 
 export type StrokeStep = { delay: number; duration: number }
 
@@ -62,4 +67,13 @@ export function strokeEndpoints(d: string): { start: Point; end: Point } {
   }
   if (!start) throw new Error(`획 path가 M으로 시작하지 않음: ${d}`)
   return { start, end: [x, y] }
+}
+
+/**
+ * 한 글자 안에서 펜을 떼고 다음 획으로 넘어가는 길. k번째 선은 k번째 획의 끝점에서 k+1번째 획의 시작점까지다.
+ * 인쇄 글꼴에서 이어져 보이는 획(り 등)이 실제로는 펜을 떼고 넘어가는 두 획임을 재생 중에 보여 주려는 것이다.
+ */
+export function travelLines(glyph: StrokeGlyph): { from: Point; to: Point }[] {
+  const ends = glyph.strokes.map(strokeEndpoints)
+  return ends.slice(1).map((next, k) => ({ from: ends[k].end, to: next.start }))
 }

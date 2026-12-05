@@ -19,6 +19,10 @@ describe('StrokeOrder 십자 칸', () => {
     expect(count(html, 'strokes__cross')).toBe(4)
   })
 
+  it('정지 도안에는 획 사이 점선이 없다', () => {
+    expect(render('あ')).not.toContain('strokes__travel')
+  })
+
   it('칸은 획보다 먼저 그려 획 뒤에 깔린다', () => {
     const html = render('あ')
     const grid = html.indexOf('strokes__grid')

@@ -483,6 +483,43 @@
   }
 }
 
+/*
+ * 재생 중 획 사이 점선. 앞 획이 끝나는 순간(--delay) 나타나 재생이 끝날 때까지 쌓아 두고,
+ * 마지막 획 뒤 잠시(--out) 지나 함께 사라진다. 나중에 적은 사라지기 애니메이션이 시작되면 그쪽이 이긴다.
+ */
+.strokes__travel {
+  fill: none;
+  stroke: var(--ai);
+  stroke-width: 1.3;
+  stroke-dasharray: 2.2 2.6;
+  opacity: 0;
+  animation:
+    strokes-travel-in var(--dur) ease-out var(--delay) forwards,
+    strokes-travel-out var(--dur) ease-in var(--out) forwards;
+}
+
+.strokes__arrow {
+  fill: var(--ai);
+}
+
+@keyframes strokes-travel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes strokes-travel-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .strokes__num {
   font-family: var(--font-ui);
   font-size: 10px;
@@ -495,6 +532,10 @@
     animation: none;
     stroke-dashoffset: 0;
     stroke: var(--ink);
+  }
+
+  .strokes__travel {
+    display: none;
   }
 }
 
