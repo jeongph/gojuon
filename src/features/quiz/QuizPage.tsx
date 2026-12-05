@@ -435,10 +435,11 @@ export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['
         </span>
       </span>
       <PickedNote q={q} answered={answered} />
-      {picked && areSimilar(q.answer, picked) && <SimilarCompare answer={q.answer} picked={picked} />}
+      {/* '다음'은 자동 포커스로 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
       <Button variant="primary" onClick={onNext} autoFocus={q.mode !== 'typing'}>
         다음
       </Button>
+      {picked && areSimilar(q.answer, picked) && <SimilarCompare answer={q.answer} picked={picked} />}
     </div>
   )
 }
