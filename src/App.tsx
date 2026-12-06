@@ -5,6 +5,7 @@ import { ChartPage } from './features/chart/ChartPage'
 import { LearnPage } from './features/learn/LearnPage'
 import { QuizPage } from './features/quiz/QuizPage'
 import { useHashRoute } from './hooks/useHashRoute'
+import { useScrollTopOnChange } from './hooks/useScrollOnChange'
 import { useTheme } from './hooks/useTheme'
 import { emptyStats, type KanaStats } from './lib/session'
 
@@ -13,6 +14,8 @@ export default function App() {
   const [theme, toggleTheme] = useTheme()
   // 퀴즈 결과는 세션 동안만 기억한다. 새로고침하면 사라진다.
   const [stats, setStats] = useState<KanaStats>(emptyStats)
+  // 표·학습·퀴즈를 오가면 새 화면은 맨 위에서 시작한다. 문자 전환은 같은 화면이라 위치를 그대로 둔다.
+  useScrollTopOnChange(route)
 
   return (
     <>
