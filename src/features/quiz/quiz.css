@@ -29,9 +29,10 @@
 }
 
 .quiz__stage {
+  --stage-gap: 28px;
   display: grid;
   justify-items: center;
-  gap: 28px;
+  gap: var(--stage-gap);
   padding-top: 12px;
 }
 
@@ -181,8 +182,12 @@
 .typing__input {
   flex: 1;
   width: 0;
-  /* 문제와 함께 보이게 내릴 때 입력칸 아래에 둘 여백 (useRevealOnChange) */
-  scroll-margin-bottom: 16px;
+  /*
+   * 새 문제에서 문제 글자와 함께 보이게 내릴 범위 (useRevealOnChange).
+   * 입력칸 아래 무대 간격과 오답 안내 첫 줄(약 28px), 여백 8px까지 넣어, 낮은 화면에서 틀렸을 때
+   * '정답은 …'이 화면 밖에 남지 않게 한다. 문제 글자가 가려질 만큼은 내리지 않는다.
+   */
+  scroll-margin-bottom: calc(var(--stage-gap) + 36px);
   height: 52px;
   padding: 0 16px;
   border-radius: var(--radius-m);
