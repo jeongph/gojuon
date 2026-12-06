@@ -20,7 +20,7 @@ describe('revealScrollDelta', () => {
   })
 
   it('함께 보여야 할 요소(입력칸)가 화면 아래로 나가면 그만큼 내린다', () => {
-    // 가로 화면 667x375: 문제 위쪽 248, 입력칸 아래쪽(여백 포함) 494
+    // 예시 값: 화면 높이 375에서 문제 위쪽 248, 함께 보일 범위의 아래쪽 494
     expect(revealScrollDelta(248, BAR, { bottom: 494, viewport: 375 })).toBe(119)
   })
 
