@@ -2,7 +2,7 @@
  * KanjiVG에서 가나(히라가나·가타카나) 획순 SVG를 받아 src/data/strokes.ts를 생성한다.
  *
  * 실행: npm run strokes:fetch  (Node 23.6+, 타입 스트리핑으로 .ts를 바로 실행)
- * 네트워크가 필요하며 생성 결과는 커밋한다. 앱 런타임에는 외부 요청이 없다.
+ * 네트워크가 필요하며 생성 결과는 커밋한다. 그래서 앱은 실행 중에 KanjiVG로 요청하지 않는다(글꼴만 CDN에서 받는다).
  */
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
