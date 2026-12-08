@@ -289,7 +289,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
           퀴즈
         </h1>
         <p className="page-lead">
-          고르기로 눈에 익히고, 입력으로 떠올리는 연습까지 하면 외운 것이 오래 갑니다. 결과는 이 창을 닫으면 사라집니다.
+          고르기로 눈에 익히고, 입력으로 떠올리는 연습까지 하면 외운 것이 오래 갑니다. 이번 판 결과는 다른 화면으로 옮기거나 문자를 바꾸거나 새로고침하면 사라집니다.
         </p>
       </div>
       <div className="setup">
