@@ -1,7 +1,7 @@
 /**
  * KanjiVG에서 가나(히라가나·가타카나) 획순 SVG를 받아 src/data/strokes.ts를 생성한다.
  *
- * 실행: npm run strokes:fetch  (Node 23.6+, 타입 스트리핑으로 .ts를 바로 실행)
+ * 실행: npm run strokes:fetch  (Node 22.18 이상, 23은 23.6 이상, 기본으로 켜진 타입 스트리핑으로 .ts를 바로 실행)
  * 네트워크가 필요하며 생성 결과는 커밋한다. 그래서 앱은 실행 중에 KanjiVG로 요청하지 않는다(글꼴만 CDN에서 받는다).
  */
 import { writeFile } from 'node:fs/promises'
@@ -16,8 +16,8 @@ const CONCURRENCY = 8
 
 /**
  * 가타카나 글자는 히라가나 글자를 +0x60으로 바꿔 얻는다. katakana.ts는 hiragana.ts를 값으로 import하는데,
- * Node 타입 스트리핑은 확장자 없는 import를 풀지 못해 이 스크립트에서 불러올 수 없다.
- * 빠진 글자가 있으면 strokes.test.ts가 전체 가나 목록 기준으로 잡는다.
+ * Node ESM은 확장자 없는 import를 풀지 못해 이 스크립트에서 불러올 수 없다.
+ * 빠진 글자가 있으면 src/data/strokes.test.ts가 전체 가나 목록 기준으로 잡는다.
  */
 const toKatakana = (ch: string) => String.fromCharCode(ch.charCodeAt(0) + 0x60)
 const hiraganaChars = [...new Set(HIRAGANA.flatMap((k) => Array.from(k.kana)))]
