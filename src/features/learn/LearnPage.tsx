@@ -183,7 +183,7 @@ export function LearnPage({ script }: { script: Script }) {
           카드 학습
         </h1>
         <p className="page-lead">
-          카드를 뒤집기 전에 소리를 먼저 떠올려 보세요. 바로 떠오르지 않은 글자는 뒤로 밀려 다시 나옵니다.
+          카드를 뒤집기 전에 답을 먼저 떠올려 보세요. 바로 떠오르지 않은 글자는 뒤로 밀려 다시 나옵니다.
         </p>
       </div>
       <div className="setup">

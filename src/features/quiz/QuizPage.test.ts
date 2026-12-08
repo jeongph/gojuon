@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HIRAGANA } from '../../data/hiragana'
 import { SCRIPTS } from '../../data/scripts'
 import type { Question, QuizMode } from '../../lib/quiz'
-import { Choices, Feedback, quizQuestionKey, quizScreenKey } from './QuizPage'
+import { Choices, Feedback, keysHint, quizQuestionKey, quizScreenKey } from './QuizPage'
 
 const find = (kana: string) => HIRAGANA.find((k) => k.kana === kana)!
 
@@ -120,5 +120,19 @@ describe('퀴즈 화면 키 (바뀌면 창을 맨 위로 올린다)', () => {
   it('진행 상태가 없으면 설정 화면으로 본다 (그때 보이는 화면이 설정이므로)', () => {
     expect(quizScreenKey('run', null)).toBe(quizScreenKey('setup', null))
     expect(quizScreenKey('result', null)).toBe(quizScreenKey('setup', null))
+  })
+})
+
+describe('키 안내 문구', () => {
+  const q = (mode: QuizMode, kana: string[]): Question => ({ mode, answer: find(kana[0]), choices: kana.map(find), font: 'hand' })
+
+  it('고르기 방식은 실제 선택지 개수까지만 숫자키를 안내한다', () => {
+    expect(keysHint(q('kana-to-reading', ['あ', 'い', 'う', 'え']))).toBe('숫자키(1~4)로 고를 수 있습니다')
+    // 범위가 작으면 선택지가 4개보다 적다 (예: 닮은 글자 マ·ア만 고르면 2개)
+    expect(keysHint(q('reading-to-kana', ['あ', 'い']))).toBe('숫자키(1~2)로 고를 수 있습니다')
+  })
+
+  it('입력 방식은 Enter를 안내한다', () => {
+    expect(keysHint(q('typing', ['あ']))).toBe('Enter로 확인하고 넘어갑니다')
   })
 })

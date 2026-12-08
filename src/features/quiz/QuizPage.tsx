@@ -204,7 +204,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
             <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
           )}
           <Feedback q={q} answered={run.answered} onNext={next} />
-          <p className="quiz__keys">{q.mode === 'typing' ? 'Enter로 확인하고 넘어갑니다' : '숫자키 1에서 4로 고를 수 있습니다'}</p>
+          <p className="quiz__keys">{keysHint(q)}</p>
         </div>
       </section>
     )
@@ -289,7 +289,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
           퀴즈
         </h1>
         <p className="page-lead">
-          고르기로 눈에 익히고, 입력으로 떠올리는 연습까지 하면 외운 것이 오래 갑니다. 결과는 이 창을 닫으면 사라집니다.
+          고르기로 눈에 익히고, 입력으로 떠올리는 연습까지 하면 외운 것이 오래 갑니다. 이번 판 결과는 다른 화면으로 옮기거나 문자를 바꾸거나 새로고침하면 사라집니다.
         </p>
       </div>
       <div className="setup">
@@ -334,6 +334,11 @@ function Prompt({ q, ref }: { q: Question; ref?: Ref<HTMLSpanElement> }) {
       </span>
     </div>
   )
+}
+
+/** 문제 아래 키 안내. 범위가 작으면 선택지가 4개보다 적으므로 실제 개수까지만 숫자키를 안내한다. */
+export function keysHint(q: Question): string {
+  return q.mode === 'typing' ? 'Enter로 확인하고 넘어갑니다' : `숫자키(1~${q.choices.length})로 고를 수 있습니다`
 }
 
 export function Choices({ q, answered, onPick }: { q: Question; answered: Run['answered']; onPick: (k: Kana) => void }) {
