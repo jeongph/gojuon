@@ -34,15 +34,18 @@ export default function App() {
         {route === 'quiz' && <QuizPage script={script} stats={stats} onStatsChange={setStats} />}
       </main>
       <footer className="app-footer">
-        획순 도안은 Ulrich Apel의{' '}
-        <a href="https://kanjivg.tagaini.net" target="_blank" rel="noreferrer">
-          KanjiVG
-        </a>{' '}
-        데이터를 변환해 만들었으며{' '}
-        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
-          CC BY-SA 3.0
-        </a>
-        을 따릅니다.
+        <p>
+          획순 도안은 Ulrich Apel의{' '}
+          <a href="https://kanjivg.tagaini.net" target="_blank" rel="noreferrer">
+            KanjiVG
+          </a>{' '}
+          데이터를 변환해 만들었으며{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
+            CC BY-SA 3.0
+          </a>
+          을 따릅니다.
+        </p>
+        <p>방문 통계는 쿠키 없이 Cloudflare Web Analytics로 수집합니다.</p>
       </footer>
     </>
   )
