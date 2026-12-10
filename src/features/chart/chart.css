@@ -261,7 +261,7 @@
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(20, 22, 26, 0.3);
+  background: var(--scrim);
 }
 
 .detail--sheet {
@@ -272,26 +272,13 @@
   bottom: 0;
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   border-bottom: 0;
-  box-shadow: var(--shadow-sheet);
   padding: 28px 24px calc(24px + env(safe-area-inset-bottom));
   max-height: 86dvh;
   overflow-y: auto;
-  animation: sheet-in var(--t-base) var(--ease);
 }
 
 .detail--sheet .detail__glyph {
   font-size: 96px;
-}
-
-@keyframes sheet-in {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
 }
 
 /* 상세 패널의 획순 */
