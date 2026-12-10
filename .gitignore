@@ -6,6 +6,9 @@ dist
 .superpowers
 *.tsbuildinfo
 
+# Playwright MCP 스크린샷·스냅샷 (화면 확인용 임시 파일)
+.playwright-mcp/
+
 # 내부 문서 (로컬 전용)
 CLAUDE.md
 docs/
