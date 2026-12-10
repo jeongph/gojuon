@@ -15,7 +15,9 @@
 
 화면은 상단 버튼으로 밝게·어둡게 바꿀 수 있습니다. 처음에는 기기 설정을 따르고, 쓰는 도중 기기 설정이 바뀌면 그쪽으로 다시 맞춥니다.
 
-진행 상황은 저장하지 않습니다. 새로고침하거나 창을 닫으면 모두 사라지고, 학습 카드와 퀴즈 진행은 다른 화면으로 옮기거나 문자를 바꿔도 처음으로 돌아갑니다. 퀴즈 결과에 나오는 '이 세션에서 자주 틀린 글자'만 새로고침 전까지 남습니다. 계정이나 추적 없이 가볍게 쓰려고 그렇게 두었습니다.
+진행 상황은 저장하지 않습니다. 새로고침하거나 창을 닫으면 모두 사라지고, 학습 카드와 퀴즈 진행은 다른 화면으로 옮기거나 문자를 바꿔도 처음으로 돌아갑니다. 퀴즈 결과에 나오는 '이 세션에서 자주 틀린 글자'만 새로고침 전까지 남습니다. 계정 없이 가볍게 쓰려고 그렇게 두었습니다.
+
+방문 통계와 페이지 로딩 성능은 [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/)로 수집합니다. 쿠키나 브라우저 저장소를 쓰지 않고, 주소의 `#` 뒷부분은 보내지 않습니다. 방문 횟수, 들어온 경로, 국가, 기기·브라우저·OS, 로딩 속도 정도가 집계됩니다. 수집 스크립트는 빌드 결과물에만 넣고 개발 서버(`npm run dev`)에는 넣지 않습니다.
 
 ## 개발
 
@@ -28,7 +30,7 @@ npm test
 npm run build
 ```
 
-획순 데이터는 `npm run strokes:fetch`로 KanjiVG에서 받아 `src/data/strokes.ts`로 생성합니다 (TypeScript를 바로 실행하므로 Node 22.18 이상, 23은 23.6 이상). 생성 결과를 커밋하므로 앱은 실행 중에 KanjiVG로 요청하지 않습니다. 글꼴(Klee One, Noto Sans JP, Noto Serif JP, Pretendard)만 Google Fonts와 jsDelivr CDN에서 받습니다.
+획순 데이터는 `npm run strokes:fetch`로 KanjiVG에서 받아 `src/data/strokes.ts`로 생성합니다 (TypeScript를 바로 실행하므로 Node 22.18 이상, 23은 23.6 이상). 생성 결과를 커밋하므로 앱은 실행 중에 KanjiVG로 요청하지 않습니다. 앱이 실행 중에 직접 보내는 외부 요청은 글꼴(Klee One, Noto Sans JP, Noto Serif JP, Pretendard)을 Google Fonts와 jsDelivr CDN에서 받는 것과, 배포된 사이트에서 방문 통계를 Cloudflare로 보내는 것뿐입니다.
 
 Vite + React + TypeScript로 만들었고, `main` 브랜치에 푸시하면 GitHub Actions가 GitHub Pages로 배포합니다.
 
