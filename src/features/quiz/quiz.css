@@ -416,7 +416,8 @@
     justify-items: start;
     gap: 2px 12px;
     width: min(100%, 520px);
-    min-height: 54px;
+    /* 틀린 뒤의 두 줄 높이. 미리 비워 두어 아래 키 안내가 움직이지 않게 한다 */
+    min-height: 55px;
     text-align: left;
     /* 띄어쓰기 없이 길게 입력한 로마자가 '다음' 밑으로 들어가지 않게 한다 */
     overflow-wrap: anywhere;

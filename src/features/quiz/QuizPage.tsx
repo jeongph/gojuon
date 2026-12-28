@@ -24,7 +24,7 @@ type CountOption = '10' | '20' | 'all'
 /**
  * 지금 보이는 퀴즈 화면을 가리키는 키. 이 값이 바뀌면 창을 맨 위로 올린다.
  * 설정·결과와 판마다 다르다. 같은 판 안의 다음 문제와 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
- * 새 문제(quizQuestionKey)는 문제가 가려졌을 때만 보일 만큼 맞춘다(useRevealOnChange).
+ * 새 문제(quizQuestionKey)는 문제나 답이 가려졌을 때만 보일 만큼 맞춘다(useRevealOnChange).
  * 진행 상태가 없으면 아래 렌더처럼 설정 화면이 보이므로 설정으로 본다.
  */
 export function quizScreenKey(phase: Phase, run: Pick<Run, 'startedAt'> | null): string {
