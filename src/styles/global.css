@@ -100,12 +100,13 @@ p {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 28px 20px 96px;
+  /* 눕힌 휴대폰에서 노치 쪽 내용이 가려지지 않게 좌우 안전 영역을 비운다 */
+  padding: 28px max(20px, env(safe-area-inset-right)) 96px max(20px, env(safe-area-inset-left));
 }
 
 @media (min-width: 900px) {
   .app-main {
-    padding: 40px 32px 80px;
+    padding: 40px max(32px, env(safe-area-inset-right)) 80px max(32px, env(safe-area-inset-left));
   }
 }
 

@@ -10,7 +10,7 @@
 .topbar__inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   height: var(--topbar-height);
   display: flex;
   align-items: center;
@@ -19,7 +19,7 @@
 
 @media (min-width: 900px) {
   .topbar__inner {
-    padding: 0 32px;
+    padding: 0 max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
   }
 }
 
@@ -66,7 +66,7 @@
   margin-left: auto;
 }
 
-/* 문자 전환: 768px 이상은 상단 막대 안(로고 옆), 그보다 좁으면 상단 막대 아래 줄. CSS로만 바꾼다. */
+/* 문자 전환: 768px 이상과 낮은 가로 화면은 상단 막대 안(로고 옆), 그 밖에는 상단 막대 아래 줄. CSS로만 바꾼다. */
 .topbar__script {
   display: none;
 }

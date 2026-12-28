@@ -81,6 +81,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
   const promptRef = useRef<HTMLSpanElement>(null)
+  const answerRef = useRef<HTMLDivElement>(null)
   const typingRef = useRef<HTMLInputElement>(null)
 
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
@@ -145,7 +146,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
 
   useScrollTopOnChange(quizScreenKey(phase, run))
   // 로마자 입력이면 포커스한 입력칸도 문제와 함께 보이게 한다(입력칸 포커스는 스크롤하지 않는다)
-  useRevealOnChange(quizQuestionKey(run), promptRef, typingRef)
+  useRevealOnChange(quizQuestionKey(run), [promptRef, answerRef], typingRef)
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
@@ -199,7 +200,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
         <div className="quiz__stage">
           <Prompt q={q} ref={promptRef} />
           {/* 낮은 가로 화면에서 문제 옆에 놓이는 묶음 (quiz.css) */}
-          <div className="quiz__answer">
+          <div className="quiz__answer" ref={answerRef}>
             {q.mode === 'typing' ? (
               <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
             ) : (
@@ -414,7 +415,7 @@ function TypingAnswer({
   const [value, setValue] = useState('')
 
   // 스크롤은 부모(useRevealOnChange)가 맞추므로 포커스만 옮긴다. 그냥 focus()하면 브라우저가 입력칸을
-  // 화면 가운데로 끌어와, 낮은 가로 화면에서 문제 글자가 상단 막대 밑에 가려진다.
+  // 화면 가운데로 끌어와, 낮은 화면에서 문제 글자가 상단 막대 밑에 가려질 수 있다.
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
   }, [q, inputRef])

@@ -27,7 +27,7 @@ export function TopBar({ route, script, theme, onToggleTheme, onScriptChange }: 
           <span className="wordmark__ko">오십음</span>
           <span className="wordmark__ja">ごじゅうおん</span>
         </a>
-        {/* 넓은 화면에서만 보인다. 좁은 화면은 App이 상단 막대 아래 줄에 따로 둔다. */}
+        {/* 넓은 화면과 낮은 가로 화면에서만 보인다. 그 밖에는 App이 상단 막대 아래 줄에 따로 둔다. */}
         <ScriptSwitch className="topbar__script" script={script} onChange={onScriptChange} />
         <nav className="nav" aria-label="주요 화면">
           {NAV.map((item) => (

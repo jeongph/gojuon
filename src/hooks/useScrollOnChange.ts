@@ -24,7 +24,7 @@ function useLayoutEffectOnKeyChange(key: string, effect: () => void) {
 /**
  * 요소가 화면에 붙을 때 포커스를 옮기고, 가려져 있으면 보일 만큼만 스크롤한다. ref에 바로 건다.
  * autoFocus는 브라우저가 요소를 화면 가운데로 끌어와, 휴대폰에서 틀렸을 때 문제와 선택지가 상단 막대 밑으로 밀려났다.
- * 아래 여백은 CSS scroll-margin-bottom으로 정한다.
+ * 위에서 가려지는 높이는 CSS scroll-margin-top, 아래 여백은 scroll-margin-bottom으로 정한다.
  */
 export function focusIntoView(element: HTMLElement | null) {
   if (!element) return
@@ -38,19 +38,22 @@ export function useScrollTopOnChange(key: string) {
 }
 
 /**
- * key가 바뀌었을 때 topRef 요소 위쪽이 가려져 있으면 보일 만큼만 위로 올린다.
- * bottomRef(포커스한 입력칸 등)가 있으면, 그 요소가 화면 아래로 나갔을 때 topRef가 가려지지 않는 만큼만 내린다.
+ * key가 바뀌었을 때 topRefs 가운데 가장 위에 놓인 요소의 위쪽이 가려져 있으면 보일 만큼만 위로 올린다.
+ * 어느 것이 위인지는 배치에 따라 다르다: 퀴즈는 세로로 쌓으면 문제가, 좌우로 놓으면 답이 더 위에서 시작한다.
+ * bottomRef(포커스한 입력칸 등)가 있으면, 그 요소가 화면 아래로 나갔을 때 위쪽 요소가 가려지지 않는 만큼만 내린다.
  * 이미 보이면 그대로 둔다. 퀴즈의 새 문제에 쓴다: 낮은 화면에서 선택지를 보려고 내려 둔 위치는 지키고,
  * 오답 뒤 '다음' 버튼으로 내려간 위치처럼 새 문제가 가려지는 경우만 고친다.
- * 위에서 가려지는 높이는 topRef의 CSS scroll-margin-top, 아래 여백은 bottomRef의 scroll-margin-bottom으로 정한다.
+ * 위에서 가려지는 높이는 그 요소의 CSS scroll-margin-top, 아래 여백은 bottomRef의 scroll-margin-bottom으로 정한다.
  */
 export function useRevealOnChange(
   key: string,
-  topRef: RefObject<HTMLElement | null>,
+  topRefs: RefObject<HTMLElement | null>[],
   bottomRef?: RefObject<HTMLElement | null>,
 ) {
   useLayoutEffectOnKeyChange(key, () => {
-    const topEl = topRef.current
+    const [topEl] = topRefs
+      .flatMap((ref) => ref.current ?? [])
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
     if (!topEl) return
     const reserved = parseFloat(getComputedStyle(topEl).scrollMarginTop) || 0
     const bottomEl = bottomRef?.current
