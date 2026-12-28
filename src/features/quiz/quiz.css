@@ -442,6 +442,25 @@
   }
 }
 
+/*
+ * 더 낮은 가로 화면. 주소창과 아래 도구 막대가 함께 뜨는 휴대폰은 보이는 높이가 254px까지 줄어(Galaxy S23의 Chrome),
+ * 가나를 고르는 문제에서 틀리면 윗줄 선택지가 상단 막대에 가려졌다. 틀린 뒤에도 스크롤 없이 다 보이게 선택지를 더 낮춘다.
+ */
+@media (min-width: 560px) and (max-height: 280px) {
+  .choices {
+    gap: 6px;
+  }
+
+  .choice {
+    min-height: 56px;
+    padding: 2px 12px;
+  }
+
+  .choice__glyph {
+    font-size: 32px;
+  }
+}
+
 /* 결과 */
 .result__ratio {
   font-size: 56px;
