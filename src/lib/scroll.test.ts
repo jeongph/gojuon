@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { revealScrollDelta } from './scroll'
+import { marginAboveKeyboard, revealScrollDelta } from './scroll'
 
 // 상단 막대(58px)와 아래 테두리(1px)로 화면 위 59px가 가려진다고 본다
 const BAR = 59
@@ -34,5 +34,22 @@ describe('revealScrollDelta', () => {
 
   it('위쪽이 가려졌으면 아래 요소보다 위쪽을 먼저 보인다', () => {
     expect(revealScrollDelta(-74, BAR, { bottom: 900, viewport: 375 })).toBe(-133)
+  })
+})
+
+describe('marginAboveKeyboard', () => {
+  // 예시 값: 폭 360px 세로 화면에서 문제 위쪽부터 입력칸 아래쪽까지 207px, 원래 여백 64px
+  it('자리가 넉넉하면 원래 여백을 그대로 쓴다', () => {
+    expect(marginAboveKeyboard(64, 365, 207)).toBe(64)
+    expect(marginAboveKeyboard(64, 271, 207)).toBe(64)
+  })
+
+  it('여백까지는 못 들어가도 문제와 입력칸이 들어가면 남는 만큼만 쓴다', () => {
+    expect(marginAboveKeyboard(64, 262, 207)).toBe(55)
+    expect(marginAboveKeyboard(64, 207, 207)).toBe(0)
+  })
+
+  it('문제와 입력칸이 함께 들어가지 않으면 여백을 남기지 않는다', () => {
+    expect(marginAboveKeyboard(64, 34, 207)).toBe(0)
   })
 })

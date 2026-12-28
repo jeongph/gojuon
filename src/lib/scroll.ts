@@ -11,3 +11,14 @@ export function revealScrollDelta(top: number, reserved: number, below?: { botto
   if (below && below.bottom > below.viewport) return Math.min(below.bottom - below.viewport, top - reserved)
   return 0
 }
+
+/**
+ * 화면 키보드 위로 입력칸을 끌어올 때 입력칸 아래에 남길 여백.
+ * - margin: 원래 남기려던 여백
+ * - visible: 키보드 위로 보이는 높이
+ * - span: 문제 위쪽부터 입력칸 아래쪽까지의 높이
+ * 문제와 입력칸이 함께 들어가면 문제를 밀어내지 않을 만큼만 남긴다. 들어가지 않으면 여백 없이 입력칸을 먼저 보인다.
+ */
+export function marginAboveKeyboard(margin: number, visible: number, span: number): number {
+  return Math.max(0, Math.min(margin, visible - span))
+}

@@ -148,6 +148,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   useScrollTopOnChange(quizScreenKey(phase, run))
   // 로마자 입력이면 포커스한 입력칸도 문제와 함께 보이게 한다(입력칸 포커스는 스크롤하지 않는다)
   useRevealOnChange(quizQuestionKey(run), [promptRef, answerRef], typingRef)
+  useRevealAboveKeyboard(promptRef, typingRef)
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
@@ -420,7 +421,6 @@ function TypingAnswer({
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
   }, [q, inputRef])
-  useRevealAboveKeyboard(inputRef)
 
   const state = answered ? (answered.correct ? 'is-correct' : 'is-wrong') : ''
 
