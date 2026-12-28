@@ -12,13 +12,18 @@ export function revealScrollDelta(top: number, reserved: number, below?: { botto
   return 0
 }
 
+/** 요소의 위쪽과 아래쪽 위치 */
+type Edges = { top: number; bottom: number }
+
 /**
  * 화면 키보드 위로 입력칸을 끌어올 때 입력칸 아래에 남길 여백.
- * - margin: 원래 남기려던 여백
+ * - margin: 입력칸 아래에 늘 두고 싶은 여백
  * - visible: 키보드 위로 보이는 높이
- * - span: 문제 위쪽부터 입력칸 아래쪽까지의 높이
- * 문제와 입력칸이 함께 들어가면 문제를 밀어내지 않을 만큼만 남긴다. 들어가지 않으면 여백 없이 입력칸을 먼저 보인다.
+ * 문제가 입력칸보다 아래에서 끝나면(좌우로 놓인 낮은 가로 화면) 문제 아래쪽까지 보이게 늘리고,
+ * 자리가 모자라면 문제와 입력칸의 위쪽이 밀려나지 않을 만큼만 남긴다. 그래도 모자라면 여백 없이 입력칸을 먼저 보인다.
  */
-export function marginAboveKeyboard(margin: number, visible: number, span: number): number {
-  return Math.max(0, Math.min(margin, visible - span))
+export function marginAboveKeyboard(margin: number, visible: number, prompt: Edges, input: Edges): number {
+  const wanted = Math.max(margin, prompt.bottom - input.bottom)
+  const spare = visible - (input.bottom - Math.min(prompt.top, input.top))
+  return Math.max(0, Math.min(wanted, spare))
 }
