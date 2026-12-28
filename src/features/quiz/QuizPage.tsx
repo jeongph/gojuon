@@ -8,7 +8,7 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
-import { useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
+import { focusIntoView, useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, fontClass } from '../../lib/fonts'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
@@ -198,13 +198,16 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
 
         <div className="quiz__stage">
           <Prompt q={q} ref={promptRef} />
-          {q.mode === 'typing' ? (
-            <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
-          ) : (
-            <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
-          )}
-          <Feedback q={q} answered={run.answered} onNext={next} />
-          <p className="quiz__keys">{keysHint(q)}</p>
+          {/* 낮은 가로 화면에서 문제 옆에 놓이는 묶음 (quiz.css) */}
+          <div className="quiz__answer">
+            {q.mode === 'typing' ? (
+              <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
+            ) : (
+              <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
+            )}
+            <Feedback q={q} answered={run.answered} onNext={next} />
+            <p className="quiz__keys">{keysHint(q)}</p>
+          </div>
         </div>
       </section>
     )
@@ -473,8 +476,8 @@ export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['
         </span>
       </span>
       <PickedNote q={q} answered={answered} />
-      {/* '다음'은 자동 포커스로 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
-      <Button variant="primary" onClick={onNext} autoFocus={q.mode !== 'typing'}>
+      {/* '다음'은 포커스를 받아 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
+      <Button variant="primary" onClick={onNext} ref={q.mode === 'typing' ? undefined : focusIntoView}>
         다음
       </Button>
       {picked && areSimilar(q.answer, picked) && <SimilarCompare answer={q.answer} picked={picked} />}

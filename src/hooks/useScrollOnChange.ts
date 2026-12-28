@@ -9,7 +9,7 @@ import { revealScrollDelta } from '../lib/scroll'
  * 그리기 전에 고쳐야 가려진 화면이 한 번 보였다가 튀지 않으므로 layout effect를 쓴다.
  * 같은 렌더에서 포커스를 옮기면 브라우저가 포커스한 요소를 화면 가운데로 끌어와 여기서 맞춘 위치를 흐트러뜨린다.
  * 그래서 그런 포커스는 focus({ preventScroll: true })로 하고, 보여야 할 범위는 useRevealOnChange가 정한다.
- * (autoFocus는 이 훅보다 먼저 돌아 여기서 덮어쓰게 되니 key가 바뀌는 렌더에는 쓰지 않는다.)
+ * (autoFocus와 focusIntoView는 이 훅보다 먼저 돌아 여기서 덮어쓰게 되니 key가 바뀌는 렌더에는 쓰지 않는다.)
  */
 function useLayoutEffectOnKeyChange(key: string, effect: () => void) {
   const previous = useRef(key)
@@ -19,6 +19,17 @@ function useLayoutEffectOnKeyChange(key: string, effect: () => void) {
     effect()
     // effect는 key가 바뀐 그 렌더의 것을 쓰면 되므로 의존성에 넣지 않는다
   }, [key])
+}
+
+/**
+ * 요소가 화면에 붙을 때 포커스를 옮기고, 가려져 있으면 보일 만큼만 스크롤한다. ref에 바로 건다.
+ * autoFocus는 브라우저가 요소를 화면 가운데로 끌어와, 휴대폰에서 틀렸을 때 문제와 선택지가 상단 막대 밑으로 밀려났다.
+ * 아래 여백은 CSS scroll-margin-bottom으로 정한다.
+ */
+export function focusIntoView(element: HTMLElement | null) {
+  if (!element) return
+  element.focus({ preventScroll: true })
+  element.scrollIntoView({ block: 'nearest' })
 }
 
 /** key가 바뀌면 창을 맨 위로 올린다. 새 화면으로 바뀔 때 쓴다. */

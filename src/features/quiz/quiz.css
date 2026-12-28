@@ -36,6 +36,13 @@
   padding-top: 12px;
 }
 
+.quiz__answer {
+  display: grid;
+  justify-items: center;
+  gap: var(--stage-gap);
+  width: 100%;
+}
+
 /*
  * 새 문제에서 문제 글자(가나 또는 로마자)가 상단 막대(+아래 테두리 1px) 밑에 가려지면
  * 막대 아래 8px까지만 올린다 (useRevealOnChange)
@@ -224,6 +231,11 @@
   text-align: center;
 }
 
+/* 틀린 뒤 포커스를 받아 화면이 따라 내려갈 때 아래에 남길 여백 (focusIntoView) */
+.feedback .btn {
+  scroll-margin-bottom: 12px;
+}
+
 .feedback__text {
   font-size: 16px;
 }
@@ -315,6 +327,103 @@
   color: var(--ink-faint);
   font-size: 13px;
   text-align: center;
+}
+
+/*
+ * 낮은 가로 화면(눕힌 휴대폰). 세로로 쌓으면 문제와 선택지가 한 화면에 들어오지 않으므로
+ * 왼쪽에 진행 상태와 문제, 오른쪽에 답과 안내를 둔다. 틀린 뒤 '다음'까지 스크롤 없이 보이게 높이를 줄인다.
+ * 이 조건은 tokens.css, global.css, components.css에도 있다. 함께 고친다.
+ */
+@media (min-width: 560px) and (max-height: 480px) {
+  .quiz {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 8px 28px;
+  }
+
+  .quiz__stage {
+    display: contents;
+  }
+
+  .quiz__answer {
+    --stage-gap: 10px;
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-content: start;
+  }
+
+  .quiz__prompt {
+    min-height: 0;
+    align-content: start;
+    padding-top: 8px;
+  }
+
+  /* 요음(두 글자)도 왼쪽 칸에서 줄이 바뀌지 않는 크기 */
+  .quiz__prompt-glyph {
+    font-size: clamp(92px, 16.5vw, 104px);
+    white-space: nowrap;
+  }
+
+  .choices {
+    gap: 8px;
+  }
+
+  /* 소리와 한글 발음을 한 줄에 두어 버튼 높이를 줄인다 */
+  .choice {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: baseline;
+    gap: 2px 8px;
+    min-height: 60px;
+    padding: 6px 12px;
+  }
+
+  .choice__romaji {
+    line-height: 28px;
+  }
+
+  .choice__glyph {
+    font-size: 40px;
+  }
+
+  .choice__glyph,
+  .choice__reveal {
+    grid-column: 1 / -1;
+  }
+
+  /* 버튼이 낮아 아래에 비워 둔 줄(choice__reveal)이 눈에 띄므로, 그 줄이 드러나기 전에는 글자를 가운데로 내린다 */
+  .choice:not(.is-wrong) > :not(.choice__key, .choice__reveal) {
+    transform: translateY(10px);
+  }
+
+  /* 안내는 왼쪽, '다음'은 오른쪽에 두어 한 줄 높이로 줄인다 */
+  .feedback {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 2px 12px;
+    width: min(100%, 520px);
+    min-height: 48px;
+    text-align: left;
+  }
+
+  .feedback__text,
+  .feedback__picked {
+    grid-column: 1;
+    line-height: 24px;
+  }
+
+  .feedback .btn {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .similar {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 8px;
+    text-align: center;
+  }
 }
 
 /* 결과 */
