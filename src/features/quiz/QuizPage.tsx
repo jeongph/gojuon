@@ -8,7 +8,7 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
-import { useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
+import { focusIntoView, useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, fontClass } from '../../lib/fonts'
 import { buildQuestions, type Question, type QuizMode } from '../../lib/quiz'
@@ -24,7 +24,7 @@ type CountOption = '10' | '20' | 'all'
 /**
  * 지금 보이는 퀴즈 화면을 가리키는 키. 이 값이 바뀌면 창을 맨 위로 올린다.
  * 설정·결과와 판마다 다르다. 같은 판 안의 다음 문제와 답을 골라 피드백이 붙는 것은 같은 화면으로 본다.
- * 새 문제(quizQuestionKey)는 문제가 가려졌을 때만 보일 만큼 맞춘다(useRevealOnChange).
+ * 새 문제(quizQuestionKey)는 문제나 답이 가려졌을 때만 보일 만큼 맞춘다(useRevealOnChange).
  * 진행 상태가 없으면 아래 렌더처럼 설정 화면이 보이므로 설정으로 본다.
  */
 export function quizScreenKey(phase: Phase, run: Pick<Run, 'startedAt'> | null): string {
@@ -81,6 +81,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
   const [run, setRun] = useState<Run | null>(null)
   const roundAnswers = useRef(0)
   const promptRef = useRef<HTMLSpanElement>(null)
+  const answerRef = useRef<HTMLDivElement>(null)
   const typingRef = useRef<HTMLInputElement>(null)
 
   const pool = useMemo(() => selectedKana(script, selection), [script, selection])
@@ -145,7 +146,7 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
 
   useScrollTopOnChange(quizScreenKey(phase, run))
   // 로마자 입력이면 포커스한 입력칸도 문제와 함께 보이게 한다(입력칸 포커스는 스크롤하지 않는다)
-  useRevealOnChange(quizQuestionKey(run), promptRef, typingRef)
+  useRevealOnChange(quizQuestionKey(run), [promptRef, answerRef], typingRef)
 
   // 정답이면 잠깐 보여 주고 자동으로 넘어간다. 오답은 사용자가 확인하고 넘긴다.
   useEffect(() => {
@@ -198,13 +199,16 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
 
         <div className="quiz__stage">
           <Prompt q={q} ref={promptRef} />
-          {q.mode === 'typing' ? (
-            <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
-          ) : (
-            <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
-          )}
-          <Feedback q={q} answered={run.answered} onNext={next} />
-          <p className="quiz__keys">{keysHint(q)}</p>
+          {/* 낮은 가로 화면에서 문제 옆에 놓이는 묶음 (quiz.css) */}
+          <div className="quiz__answer" ref={answerRef}>
+            {q.mode === 'typing' ? (
+              <TypingAnswer key={q.answer.id} q={q} inputRef={typingRef} answered={run.answered} onSubmit={(typed) => submit(null, typed)} onNext={next} />
+            ) : (
+              <Choices q={q} answered={run.answered} onPick={(k) => submit(k, '')} />
+            )}
+            <Feedback q={q} answered={run.answered} onNext={next} />
+            <p className="quiz__keys">{keysHint(q)}</p>
+          </div>
         </div>
       </section>
     )
@@ -411,7 +415,7 @@ function TypingAnswer({
   const [value, setValue] = useState('')
 
   // 스크롤은 부모(useRevealOnChange)가 맞추므로 포커스만 옮긴다. 그냥 focus()하면 브라우저가 입력칸을
-  // 화면 가운데로 끌어와, 낮은 가로 화면에서 문제 글자가 상단 막대 밑에 가려진다.
+  // 화면 가운데로 끌어와, 낮은 화면에서 문제 글자가 상단 막대 밑에 가려질 수 있다.
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
   }, [q, inputRef])
@@ -473,8 +477,8 @@ export function Feedback({ q, answered, onNext }: { q: Question; answered: Run['
         </span>
       </span>
       <PickedNote q={q} answered={answered} />
-      {/* '다음'은 자동 포커스로 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
-      <Button variant="primary" onClick={onNext} autoFocus={q.mode !== 'typing'}>
+      {/* '다음'은 포커스를 받아 화면이 따라 내려가므로 비교 블록보다 앞에 둔다. 뒤에 두면 블록 높이만큼 더 내려가 문제와 선택지가 가려진다. */}
+      <Button variant="primary" onClick={onNext} ref={q.mode === 'typing' ? undefined : focusIntoView}>
         다음
       </Button>
       {picked && areSimilar(q.answer, picked) && <SimilarCompare answer={q.answer} picked={picked} />}

@@ -26,7 +26,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onScriptChange={(next) => navigate({ route, script: next })}
       />
-      {/* 좁은 화면용 전환. sticky 상단 막대 밖에 두어 스크롤하면 함께 올라간다. */}
+      {/* 상단 막대 안에 전환이 없는 화면용. sticky 상단 막대 밖에 두어 스크롤하면 함께 올라간다. */}
       <ScriptSwitch className="script-bar" script={script} onChange={(next) => navigate({ route, script: next })} />
       <main className="app-main">
         {route === 'chart' && <ChartPage script={script} />}
