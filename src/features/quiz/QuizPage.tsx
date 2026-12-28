@@ -8,6 +8,7 @@ import { SCRIPTS, kanaById } from '../../data/scripts'
 import { areSimilar } from '../../data/similar'
 import type { Kana, Script } from '../../data/types'
 import { useRangeSelection } from '../../hooks/useRangeSelection'
+import { useRevealAboveKeyboard } from '../../hooks/useRevealAboveKeyboard'
 import { focusIntoView, useRevealOnChange, useScrollTopOnChange } from '../../hooks/useScrollOnChange'
 import { FontOption } from '../../components/FontOption'
 import { type FontChoice, fontClass } from '../../lib/fonts'
@@ -419,6 +420,7 @@ function TypingAnswer({
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
   }, [q, inputRef])
+  useRevealAboveKeyboard(inputRef)
 
   const state = answered ? (answered.correct ? 'is-correct' : 'is-wrong') : ''
 
