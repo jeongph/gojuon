@@ -62,6 +62,10 @@ describe('marginAboveKeyboard', () => {
     expect(marginAboveKeyboard(64, 60, ...sideBySide)).toBe(8)
   })
 
+  it('입력칸은 들어가도 문제까지는 못 들어가면 여백을 남기지 않는다', () => {
+    expect(marginAboveKeyboard(64, 150, ...stacked)).toBe(0)
+  })
+
   it('입력칸도 다 들어가지 않으면 여백을 남기지 않는다', () => {
     expect(marginAboveKeyboard(64, 34, ...stacked)).toBe(0)
     expect(marginAboveKeyboard(64, 34, ...sideBySide)).toBe(0)
