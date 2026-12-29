@@ -14,6 +14,7 @@ import { FontOption } from '../../components/FontOption'
 import { type FontChoice, type KanaFont, assignFonts, fontClass } from '../../lib/fonts'
 import { shuffle } from '../../lib/quiz'
 import { selectedKana } from '../../lib/range'
+import { isShortcut, pressesControl } from '../../lib/shortcuts'
 import { strokeGlyphs } from '../../lib/strokes'
 
 type Front = 'kana' | 'reading'
@@ -83,8 +84,13 @@ export function LearnPage({ script }: { script: Script }) {
     if (phase !== 'study') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
+        if (pressesControl(e)) return
+        // 누르고 있어도 페이지가 내려가지 않게 막고, 뒤집기는 한 번만 한다
         e.preventDefault()
+        if (!isShortcut(e)) return
         setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))
+      } else if (!isShortcut(e)) {
+        return
       } else if (e.key === '1' || e.key === 'ArrowLeft') {
         answer(false)
       } else if (e.key === '2' || e.key === 'ArrowRight') {
@@ -116,7 +122,8 @@ export function LearnPage({ script }: { script: Script }) {
         </div>
         <Progress value={done} max={study.total} label="학습 진행" />
 
-        <div className="card-stage">
+        {/* 마우스로 누른 버튼에 포커스가 남으면 다음 스페이스가 카드를 뒤집지 않고 그 버튼을 또 누른다 */}
+        <div className="card-stage" onMouseDown={(e) => e.preventDefault()}>
           <Flashcard key={current.id} kana={current} front={front} font={study.fonts[current.id] ?? 'hand'} flipped={study.flipped} onFlip={() => setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))} />
           <div className="learn__answers">
             <Button onClick={() => answer(false)}>
@@ -229,7 +236,7 @@ export function LearnPage({ script }: { script: Script }) {
   )
 }
 
-function Flashcard({
+export function Flashcard({
   kana,
   front,
   font,
@@ -293,10 +300,11 @@ function Flashcard({
       onClick={onFlip}
     >
       <div className="card__inner">
-        <div className="card__face card__face--front" aria-hidden={flipped}>
+        {/* 안 보이는 면의 버튼에 포커스가 가지 않게 inert를 건다 */}
+        <div className="card__face card__face--front" aria-hidden={flipped} inert={flipped}>
           {front === 'kana' ? kanaFace : readingFace}
         </div>
-        <div className="card__face card__face--back" aria-hidden={!flipped}>
+        <div className="card__face card__face--back" aria-hidden={!flipped} inert={!flipped}>
           {back}
         </div>
       </div>

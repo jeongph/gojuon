@@ -18,6 +18,7 @@ import { selectedKana } from '../../lib/range'
 import { SimilarCompare } from './SimilarCompare'
 import { findKanaByRomaji, matchesRomaji, normalizeRomaji } from '../../lib/romaji'
 import { recordAnswer, weakestKana, type KanaStats } from '../../lib/session'
+import { isShortcut } from '../../lib/shortcuts'
 
 type Phase = 'setup' | 'run' | 'result'
 type CountOption = '10' | '20' | 'all'
@@ -167,6 +168,11 @@ export function QuizPage({ script, stats, onStatsChange }: Props) {
     if (phase !== 'run' || !run) return
     const q = run.questions[run.index]
     const onKey = (e: KeyboardEvent) => {
+      if (!isShortcut(e)) {
+        // 답을 낸 Enter를 누르고 있으면 오답 설명을 보기 전에 '다음'까지 눌리므로 막는다
+        if (e.key === 'Enter' && e.repeat) e.preventDefault()
+        return
+      }
       if (run.answered) {
         if (e.key === 'Enter' && !run.answered.correct) next()
         return
