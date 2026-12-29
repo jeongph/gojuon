@@ -37,6 +37,18 @@ export function useScrollTopOnChange(key: string) {
   useLayoutEffectOnKeyChange(key, () => window.scrollTo(0, 0))
 }
 
+/** refs 가운데 가장 위에 놓인 요소의 위쪽 위치와, 그 위에서 가려지는 높이(CSS scroll-margin-top) */
+export function topmostEdge(refs: RefObject<HTMLElement | null>[]): { top: number; reserved: number } | undefined {
+  const [element] = refs
+    .flatMap((ref) => ref.current ?? [])
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+  if (!element) return undefined
+  return {
+    top: element.getBoundingClientRect().top,
+    reserved: parseFloat(getComputedStyle(element).scrollMarginTop) || 0,
+  }
+}
+
 /**
  * key가 바뀌었을 때 topRefs 가운데 가장 위에 놓인 요소의 위쪽이 가려져 있으면 보일 만큼만 위로 올린다.
  * 어느 것이 위인지는 배치에 따라 다르다: 퀴즈는 세로로 쌓으면 문제가, 좌우로 놓으면 답이 더 위에서 시작한다.
@@ -51,11 +63,8 @@ export function useRevealOnChange(
   bottomRef?: RefObject<HTMLElement | null>,
 ) {
   useLayoutEffectOnKeyChange(key, () => {
-    const [topEl] = topRefs
-      .flatMap((ref) => ref.current ?? [])
-      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
-    if (!topEl) return
-    const reserved = parseFloat(getComputedStyle(topEl).scrollMarginTop) || 0
+    const edge = topmostEdge(topRefs)
+    if (!edge) return
     const bottomEl = bottomRef?.current
     const below = bottomEl
       ? {
@@ -63,7 +72,7 @@ export function useRevealOnChange(
           viewport: window.innerHeight,
         }
       : undefined
-    const delta = revealScrollDelta(topEl.getBoundingClientRect().top, reserved, below)
+    const delta = revealScrollDelta(edge.top, edge.reserved, below)
     if (delta !== 0) window.scrollBy(0, delta)
   })
 }
