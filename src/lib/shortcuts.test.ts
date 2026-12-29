@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isShortcut, pressesControl } from './shortcuts'
+import { isShortcut, pressUse } from './shortcuts'
 
 const key = (over: Partial<Parameters<typeof isShortcut>[0]> = {}) => ({
   repeat: false,
@@ -29,20 +29,31 @@ describe('isShortcut', () => {
   })
 })
 
-describe('pressesControl', () => {
+describe('pressUse', () => {
+  const press = (k: ' ' | 'Enter', selector: string | null, over = {}) => pressUse({ ...key(over), key: k, target: on(selector) })
+
   it('버튼에 포커스가 있으면 스페이스와 Enter는 그 버튼을 누른다', () => {
-    expect(pressesControl({ key: ' ', target: on('button') })).toBe(true)
-    expect(pressesControl({ key: 'Enter', target: on('button') })).toBe(true)
+    expect(press(' ', 'button')).toBe('control')
+    expect(press('Enter', 'button')).toBe('control')
   })
 
-  it('링크는 Enter로만 열린다', () => {
-    expect(pressesControl({ key: 'Enter', target: on('a[href]') })).toBe(true)
-    expect(pressesControl({ key: ' ', target: on('a[href]') })).toBe(false)
+  it('링크는 Enter로만 열리고, 새 탭으로 여는 Cmd+Enter도 막지 않는다', () => {
+    expect(press('Enter', 'a[href]')).toBe('control')
+    expect(press('Enter', 'a[href]', { metaKey: true })).toBe('control')
+    expect(press(' ', 'a[href]')).toBe('free')
   })
 
-  it('카드나 빈 곳에 포커스가 있으면 카드를 뒤집는 데 쓴다', () => {
-    expect(pressesControl({ key: ' ', target: on(null) })).toBe(false)
-    expect(pressesControl({ key: 'Enter', target: on(null) })).toBe(false)
-    expect(pressesControl({ key: 'Enter', target: null })).toBe(false)
+  it('카드나 빈 곳에 포커스가 있으면 화면이 쓴다', () => {
+    expect(press(' ', null)).toBe('free')
+    expect(press('Enter', null)).toBe('free')
+    expect(pressUse({ ...key(), key: 'Enter', target: null })).toBe('free')
+  })
+
+  it('누르고 있거나 다른 키와 함께 누르면 버튼에 포커스가 있어도 막는다', () => {
+    for (const selector of ['button', null]) {
+      expect(press('Enter', selector, { repeat: true })).toBe('blocked')
+      expect(press(' ', selector, { ctrlKey: true })).toBe('blocked')
+    }
+    expect(press('Enter', 'a[href]', { repeat: true })).toBe('blocked')
   })
 })

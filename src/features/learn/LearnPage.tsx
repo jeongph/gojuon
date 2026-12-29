@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { KanaPill } from '../../components/KanaPill'
 import { Progress } from '../../components/Progress'
@@ -14,7 +14,7 @@ import { FontOption } from '../../components/FontOption'
 import { type FontChoice, type KanaFont, assignFonts, fontClass } from '../../lib/fonts'
 import { shuffle } from '../../lib/quiz'
 import { selectedKana } from '../../lib/range'
-import { isShortcut, pressesControl } from '../../lib/shortcuts'
+import { isShortcut, pressUse } from '../../lib/shortcuts'
 import { strokeGlyphs } from '../../lib/strokes'
 
 type Front = 'kana' | 'reading'
@@ -84,10 +84,11 @@ export function LearnPage({ script }: { script: Script }) {
     if (phase !== 'study') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
-        if (pressesControl(e)) return
-        // 누르고 있어도 페이지가 내려가지 않게 막고, 뒤집기는 한 번만 한다
+        const use = pressUse(e)
+        if (use === 'control') return
+        // 누르고 있어도 페이지가 내려가거나 버튼이 거듭 눌리지 않게 막는다
         e.preventDefault()
-        if (!isShortcut(e)) return
+        if (use === 'blocked') return
         setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))
       } else if (!isShortcut(e)) {
         return
@@ -122,8 +123,7 @@ export function LearnPage({ script }: { script: Script }) {
         </div>
         <Progress value={done} max={study.total} label="학습 진행" />
 
-        {/* 마우스로 누른 버튼에 포커스가 남으면 다음 스페이스가 카드를 뒤집지 않고 그 버튼을 또 누른다 */}
-        <div className="card-stage" onMouseDown={(e) => e.preventDefault()}>
+        <div className="card-stage" onMouseDown={releaseFocus}>
           <Flashcard key={current.id} kana={current} front={front} font={study.fonts[current.id] ?? 'hand'} flipped={study.flipped} onFlip={() => setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))} />
           <div className="learn__answers">
             <Button onClick={() => answer(false)}>
@@ -234,6 +234,15 @@ export function LearnPage({ script }: { script: Script }) {
       </div>
     </section>
   )
+}
+
+/**
+ * 마우스나 터치로 누른 뒤의 스페이스가 카드를 뒤집게 포커스를 비운다.
+ * 누른 버튼이나 전에 쓰던 버튼에 포커스가 남아 있으면, 스페이스가 그 버튼을 누른다.
+ */
+function releaseFocus(e: MouseEvent) {
+  e.preventDefault()
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
 
 export function Flashcard({
