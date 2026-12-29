@@ -239,8 +239,10 @@ export function LearnPage({ script }: { script: Script }) {
 /**
  * 마우스나 터치로 누른 뒤의 스페이스가 카드를 뒤집게 포커스를 비운다.
  * 누른 버튼이나 전에 쓰던 버튼에 포커스가 남아 있으면, 스페이스가 그 버튼을 누른다.
+ * 스크린 리더가 대신 누른 것(detail이 0)이면 읽던 자리를 잃지 않게 포커스를 그대로 둔다.
  */
 function releaseFocus(e: MouseEvent) {
+  if (e.detail === 0) return
   e.preventDefault()
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
