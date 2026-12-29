@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { KanaPill } from '../../components/KanaPill'
 import { Progress } from '../../components/Progress'
@@ -14,6 +14,7 @@ import { FontOption } from '../../components/FontOption'
 import { type FontChoice, type KanaFont, assignFonts, fontClass } from '../../lib/fonts'
 import { shuffle } from '../../lib/quiz'
 import { selectedKana } from '../../lib/range'
+import { isShortcut, pressUse } from '../../lib/shortcuts'
 import { strokeGlyphs } from '../../lib/strokes'
 
 type Front = 'kana' | 'reading'
@@ -83,8 +84,14 @@ export function LearnPage({ script }: { script: Script }) {
     if (phase !== 'study') return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
+        const use = pressUse(e)
+        if (use === 'control') return
+        // 누르고 있어도 페이지가 내려가거나 버튼이 거듭 눌리지 않게 막는다
         e.preventDefault()
+        if (use === 'blocked') return
         setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))
+      } else if (!isShortcut(e)) {
+        return
       } else if (e.key === '1' || e.key === 'ArrowLeft') {
         answer(false)
       } else if (e.key === '2' || e.key === 'ArrowRight') {
@@ -116,7 +123,7 @@ export function LearnPage({ script }: { script: Script }) {
         </div>
         <Progress value={done} max={study.total} label="학습 진행" />
 
-        <div className="card-stage">
+        <div className="card-stage" onMouseDown={releaseFocus}>
           <Flashcard key={current.id} kana={current} front={front} font={study.fonts[current.id] ?? 'hand'} flipped={study.flipped} onFlip={() => setStudy((s) => (s ? { ...s, flipped: !s.flipped } : s))} />
           <div className="learn__answers">
             <Button onClick={() => answer(false)}>
@@ -229,7 +236,18 @@ export function LearnPage({ script }: { script: Script }) {
   )
 }
 
-function Flashcard({
+/**
+ * 마우스나 터치로 누른 뒤의 스페이스가 카드를 뒤집게 포커스를 비운다.
+ * 누른 버튼이나 전에 쓰던 버튼에 포커스가 남아 있으면, 스페이스가 그 버튼을 누른다.
+ * 스크린 리더가 대신 누른 것(detail이 0)이면 읽던 자리를 잃지 않게 포커스를 그대로 둔다.
+ */
+function releaseFocus(e: MouseEvent) {
+  if (e.detail === 0) return
+  e.preventDefault()
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}
+
+export function Flashcard({
   kana,
   front,
   font,
@@ -293,10 +311,11 @@ function Flashcard({
       onClick={onFlip}
     >
       <div className="card__inner">
-        <div className="card__face card__face--front" aria-hidden={flipped}>
+        {/* 안 보이는 면의 버튼에 포커스가 가지 않게 inert를 건다 */}
+        <div className="card__face card__face--front" aria-hidden={flipped} inert={flipped}>
           {front === 'kana' ? kanaFace : readingFace}
         </div>
-        <div className="card__face card__face--back" aria-hidden={!flipped}>
+        <div className="card__face card__face--back" aria-hidden={!flipped} inert={!flipped}>
           {back}
         </div>
       </div>
